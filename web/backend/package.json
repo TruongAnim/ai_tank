@@ -1,0 +1,13 @@
+{
+  "name": "ai-tank-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Match judge and web API for the AI tank arena",
+  "main": "src/index.js",
+  "scripts": {
+    "judge": "node src/judge/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

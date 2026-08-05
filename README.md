@@ -163,6 +163,10 @@ exits on its own when the match ends.
   both while you debug a bot by hand — `scripts/match.sh` already does.
 - `scripts/protocol-test.py` checks that malformed packets from a bot cannot
   take the server down. Run it after touching `Game.OnCommand`.
+- `web/` holds the arena website that is being built on top of this SDK. The
+  judge there runs matches without any of the shell scripts:
+  `node web/backend/src/judge/cli.js <bot1> <bot2>`, and
+  `node web/backend/test/judge.test.js` covers its failure paths.
 - **The C++ template cannot be built outside Visual Studio on Windows.** The
   provided `AI_Template.exe` is a 32-bit Windows binary and the SDK ships only
   `.lib` files built by MSVC, with no source for them. On macOS or Linux, use the
