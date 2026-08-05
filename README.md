@@ -149,15 +149,20 @@ exits on its own when the match ends.
 - [docs/GAME_RULES.md](docs/GAME_RULES.md) — map, tanks, power-ups, win conditions
 - [docs/PROTOCOL.md](docs/PROTOCOL.md) — the binary protocol, if you want to write
   a bot in a language that has no template yet
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — running this as a service: the
+  `botrunner` user, measured resource use, timeouts, serving replays
 - `docs/Website guide.doc` — the original contest handout
 
 ## Notes
 
 - **Balance numbers live in `Server/Config/Setting.js`** and nowhere else. That
   file is the source of truth; `docs/GAME_RULES.md` mirrors it.
-- `CONNECTION_TIMEOUT` and `PICK_TANK_TIMEOUT` in `Setting.js` are set to a huge
-  value so you can attach a debugger while testing. The real contest server used
-  5 seconds.
+- `CONNECTION_TIMEOUT` and `PICK_TANK_TIMEOUT` in `Setting.js` are 5 seconds: a
+  bot that fails to connect or to place its tanks in time forfeits, so a hung
+  bot cannot hold a match open forever. Pass `-t <ms>` to `Server.js` to raise
+  both while you debug a bot by hand — `scripts/match.sh` already does.
+- `scripts/protocol-test.py` checks that malformed packets from a bot cannot
+  take the server down. Run it after touching `Game.OnCommand`.
 - **The C++ template cannot be built outside Visual Studio on Windows.** The
   provided `AI_Template.exe` is a 32-bit Windows binary and the SDK ships only
   `.lib` files built by MSVC, with no source for them. On macOS or Linux, use the

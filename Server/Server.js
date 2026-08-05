@@ -22,6 +22,15 @@ for (var i=0; i<process.argv.length; i++) {
 	else if (process.argv[i] == "-r") {
 		replayFilename = process.argv[i + 1];
 	}
+	else if (process.argv[i] == "-t") {
+		// Raise the connect / pick-tank deadlines, for debugging a bot by hand.
+		var timeout = parseInt(process.argv[i + 1], 10);
+		if (timeout > 0) {
+			var Setting = require("./Config/Setting");
+			Setting.CONNECTION_TIMEOUT = timeout;
+			Setting.PICK_TANK_TIMEOUT = timeout;
+		}
+	}
 }
 
 if (listeningPort == null || listeningPort == 0) {

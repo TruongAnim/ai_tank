@@ -95,7 +95,10 @@ echo "port    $PORT"
 echo ""
 
 # ------------------------------------------------------------------ game server
-node Server/Server.js -h 127.0.0.1 -p "$PORT" -k 30 11 -r "$REPLAY" &
+# The server's own connect deadline is 5s, which is right for a real judge but
+# too tight here: opening the Observer first costs a few seconds, and a human
+# debugging a bot needs far longer. Raise it for local runs.
+node Server/Server.js -h 127.0.0.1 -p "$PORT" -k 30 11 -r "$REPLAY" -t 120000 &
 SERVER_PID=$!
 sleep 1
 

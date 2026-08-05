@@ -3,10 +3,12 @@ var Enum = require("./Enum");
 // ====================================================================================================
 // System
 
-//exports.CONNECTION_TIMEOUT = 5000; // <= These are values for real server
-//exports.PICK_TANK_TIMEOUT = 5000;
-exports.CONNECTION_TIMEOUT = 999999; // On local server, we should increase this, for testing purpose
-exports.PICK_TANK_TIMEOUT = 999999;
+// How long the server waits for both bots to connect, and then for both of them
+// to place their tanks. A bot that misses either deadline forfeits, which is
+// what stops a hung bot from holding a match slot forever.
+// Pass "-t <milliseconds>" to Server.js to raise these while debugging a bot.
+exports.CONNECTION_TIMEOUT = 5000;
+exports.PICK_TANK_TIMEOUT = 5000;
 // ====================================================================================================
 
 // ====================================================================================================
