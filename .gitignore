@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Match replays are generated output. Observer/indexReplay.html reads Last.glr,
+# which every match overwrites, so none of them belong in git.
+Server/Replay/*.glr
+
+# Bots dropped into the arena belong to whoever is testing, not to the repo
+Arena/*
+!Arena/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
+
+# Visual Studio / C++ build output
+.vs/
+[Dd]ebug/
+[Rr]elease/
+*.suo
+*.user
+*.obj
+*.pdb
+*.ilk

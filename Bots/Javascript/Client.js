@@ -69,14 +69,27 @@ var BASE_SIZE = 2;
 // Get the host and port from argurment
 // =============================================
 
+// Find the bundled NodeWS package. Works when this file sits in Bots/Javascript,
+// when NodeWS is copied next to the bot, and when the bot is copied into Arena.
+var nodePath = require("path");
+var nodeFs = require("fs");
+var NodeWSPath = (function () {
+	var candidates = [
+		nodePath.join(__dirname, "NodeWS"),
+		nodePath.join(__dirname, "..", "NodeWS"),
+		nodePath.join(__dirname, "..", "..", "NodeWS")
+	];
+	for (var i = 0; i < candidates.length; i++) {
+		if (nodeFs.existsSync(candidates[i])) {
+			return candidates[i];
+		}
+	}
+	console.log("Cannot find the NodeWS folder. Copy it next to this bot.");
+	process.exit(1);
+})();
+
 // Logger
-var Logger;
-try {
-	Logger = require("./NodeWS/Logger");
-}
-catch (e) {
-	Logger = require("./../NodeWS/Logger");
-}
+var Logger = require(nodePath.join(NodeWSPath, "Logger"));
 var logger = new Logger();
 
 var host = "127.0.0.1";
@@ -259,12 +272,7 @@ var g_timeLeft = 0;
 // Protocol - Sending and updating
 // =============================================
 var WebSocket;
-try {
-	WebSocket = require("./NodeWS");
-}
-catch (e) {
-	WebSocket = require("./../NodeWS");
-}
+WebSocket = require(NodeWSPath);
 
 var SOCKET_IDLE = 0;
 var SOCKET_CONNECTING = 1;
@@ -326,12 +334,17 @@ function OnMessage(data) {
 			g_team = DecodeUInt8 (data, readOffset); readOffset ++;
 		}
 		else if (command == COMMAND_UPDATE_STATE) {
-			state = DecodeUInt8 (data, readOffset);
+			var state = DecodeUInt8 (data, readOffset);
 			readOffset++;
-			
+
 			if (g_state == STATE_WAITING_FOR_PLAYERS && state == STATE_TANK_PLACEMENT) {
 				g_state = state;
 				setTimeout(OnPlaceTankRequest, 100);
+			}
+			else {
+				// Keep g_state in sync so your bot can tell when the match
+				// entered STATE_SUDDEN_DEATH or STATE_FINISHED.
+				g_state = state;
 			}
 		}
 		else if (command == COMMAND_UPDATE_MAP) {
@@ -726,7 +739,7 @@ function SendCommand () {
 			g_commandToBeSent += EncodeUInt8(clientCommands[i].m_move);
 			g_commandToBeSent += EncodeUInt8(clientCommands[i].m_shoot);
 			
-			clientCommands.m_dirty = false;
+			clientCommands[i].m_dirty = false;
 		}
 	}
 	Send (g_commandToBeSent);
@@ -752,10 +765,12 @@ function GetObstacleList() {
 	// This does not return water type tile.
 	var list = [];
 	for (var i=0; i<g_obstacles.length; i++) {
-		list.push (g_obstacles);
+		if (g_obstacles[i] != null) {
+			list.push (g_obstacles[i]);
+		}
 	}
 	for (var i=0; i<g_hardObstacles.length; i++) {
-		list.push (g_hardObstacles);
+		list.push (g_hardObstacles[i]);
 	}
 	return list;
 }

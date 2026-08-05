@@ -104,8 +104,8 @@ module.exports = function Game (key1, key2, replayFilename) {
 				instance.m_state = Enum.STATE_FINISHED;
 			}
 			
-			matchResultPacket = instance.GetMatchResultPackage();
-			stateUpdatePacket = instance.GetStateUpdatePacket();
+			var matchResultPacket = instance.GetMatchResultPackage();
+			var stateUpdatePacket = instance.GetStateUpdatePacket();
 			
 			instance.Broadcast (stateUpdatePacket + matchResultPacket);
 			instance.AddToReplay (matchResultPacket);
@@ -135,8 +135,8 @@ module.exports = function Game (key1, key2, replayFilename) {
 				instance.m_state = Enum.STATE_FINISHED;
 			}
 			
-			matchResultPacket = instance.GetMatchResultPackage();
-			stateUpdatePacket = instance.GetStateUpdatePacket();
+			var matchResultPacket = instance.GetMatchResultPackage();
+			var stateUpdatePacket = instance.GetStateUpdatePacket();
 			
 			instance.Broadcast (stateUpdatePacket + matchResultPacket);
 			instance.AddToReplay (matchResultPacket);
@@ -433,7 +433,7 @@ module.exports = function Game (key1, key2, replayFilename) {
 			return false;
 		}
 		// Check if tank is out of map
-		if (x < 0 || x > 22 || y < 0 || y > 22) {
+		if (x < 0 || x >= Setting.MAP_W || y < 0 || y >= Setting.MAP_H) {
 			console.log ("Player " + player + " tried to place a tank out side of the map.");
 			return false;
 		}
@@ -559,7 +559,7 @@ module.exports = function Game (key1, key2, replayFilename) {
 			for (var i = 0; i < replayData.length; i++)
 				replayString += replayData[i];
 				
-			var buffer = new Buffer(replayString);
+			var buffer = Buffer.from(replayString);
 			var path = replayFilename;
 			
 			fs.open(path, 'w', function(err, fd) {
