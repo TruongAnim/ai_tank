@@ -10,6 +10,8 @@ IF EXIST P1.exe (
 	start "Bot C++" cmd /c call P1.exe -h 127.0.0.1 -p 3011 -k 30
 ) ELSE IF EXIST P1.js (
 	start node P1.js -h 127.0.0.1 -p 3011 -k 30
+) ELSE IF EXIST P1.py (
+	start "Bot Python" cmd /c call python P1.py -h 127.0.0.1 -p 3011 -k 30
 ) ELSE IF EXIST P1.jar (
 	IF EXIST tyrus-standalone-client-1.10.jar (
 		start "Bot Java" cmd /c call java -jar P1.jar -h 127.0.0.1 -p 3011 -k 30
@@ -23,6 +25,8 @@ IF EXIST P2.exe (
 	start "Bot C++" cmd /c call P2.exe -h 127.0.0.1 -p 3011 -k 11
 ) ELSE IF EXIST P2.js (
 	start node P2.js -h 127.0.0.1 -p 3011 -k 11
+) ELSE IF EXIST P2.py (
+	start "Bot Python" cmd /c call python P2.py -h 127.0.0.1 -p 3011 -k 11
 ) ELSE IF EXIST P2.jar (
 	IF EXIST tyrus-standalone-client-1.10.jar (
 		start "Bot Java" cmd /c call java -jar P2.jar -h 127.0.0.1 -p 3011 -k 11

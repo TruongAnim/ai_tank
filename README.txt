@@ -3,13 +3,16 @@ Bundle version: 1.0.0
 
 
 REQUIREMENT:
-- NodeJS: https://nodejs.org/download/
+- NodeJS: https://nodejs.org/download/   (always needed, the server runs on it)
 - Latest Chrome or Firefox.
+- Python 3.6 or newer, only if you write your bot in Python.
+  No pip package is needed, the WebSocket client is bundled in Bots/Python/PyWS.
 
 HOW TO USE:
-- You can choose to create your bot using Javascript or C++. Templates are in "Bots" folder.
-- To test your bot against another bot, copy them to "Arena" folder, rename as P1 and P2. (*.js or *.exe). After that, run "P1-vs-P2.bat".
-- Cross platform is OK (for example, P1.exe vs P2.js)
+- You can choose to create your bot using Javascript, Python or C++. Templates are in "Bots" folder.
+- To test your bot against another bot, copy them to "Arena" folder, rename as P1 and P2. (*.js, *.py or *.exe). After that, run "P1-vs-P2.bat".
+- For a Python bot, copy the whole "PyWS" folder next to P1.py / P2.py as well.
+- Cross language is OK (for example, P1.exe vs P2.js, or P1.py vs P2.js)
 
 GAME RULES:
 - Please read game rule on the official website.
