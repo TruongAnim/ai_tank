@@ -70,7 +70,9 @@ var BASE_SIZE = 2;
 // =============================================
 
 // Find the bundled NodeWS package. Works when this file sits in Bots/Javascript,
-// when NodeWS is copied next to the bot, and when the bot is copied into Arena.
+// when NodeWS is copied next to the bot, when the bot is copied into Arena, and
+// when the arena runs it from an upload directory - in that last case nothing is
+// nearby, so the judge points at the SDK with AI_TANK_SDK.
 var nodePath = require("path");
 var nodeFs = require("fs");
 var NodeWSPath = (function () {
@@ -79,6 +81,9 @@ var NodeWSPath = (function () {
 		nodePath.join(__dirname, "..", "NodeWS"),
 		nodePath.join(__dirname, "..", "..", "NodeWS")
 	];
+	if (process.env.AI_TANK_SDK) {
+		candidates.unshift(nodePath.join(process.env.AI_TANK_SDK, "NodeWS"));
+	}
 	for (var i = 0; i < candidates.length; i++) {
 		if (nodeFs.existsSync(candidates[i])) {
 			return candidates[i];

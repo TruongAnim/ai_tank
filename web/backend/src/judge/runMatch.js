@@ -135,7 +135,13 @@ async function runMatch(options) {
 		const child = spawn(command, args, {
 			cwd: REPO_ROOT,
 			detached: true,          // own process group, so killTree can reach forks
-			stdio: ["ignore", "pipe", "pipe"]
+			stdio: ["ignore", "pipe", "pipe"],
+			env: {
+				...process.env,
+				// An uploaded bot sits alone in a directory with no PyWS or
+				// NodeWS beside it. This is how it finds them.
+				AI_TANK_SDK: REPO_ROOT
+			}
 		});
 		children.push(child);
 		return child;

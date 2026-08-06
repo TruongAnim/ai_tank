@@ -78,6 +78,13 @@ class FirestoreStore {
 		return snapshot.exists ? snapshot.data() : null;
 	}
 
+	async updateBot(botId, patch) {
+		const ref = this.db.collection(BOTS).doc(botId);
+		await ref.set(patch, {merge: true});
+		const snapshot = await ref.get();
+		return snapshot.exists ? snapshot.data() : null;
+	}
+
 	async listBots(options = {}) {
 		let query = this.db.collection(BOTS);
 		if (options.ownerUid) {

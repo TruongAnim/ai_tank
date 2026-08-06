@@ -45,6 +45,12 @@ class Relay {
 		}, FINISHED_STREAM_TTL_MS).unref();
 	}
 
+	/** Is this match still watchable live, rather than only as a replay? */
+	isLive(matchId) {
+		const stream = this.streams.get(matchId);
+		return Boolean(stream && !stream.ended);
+	}
+
 	listen(port) {
 		return new Promise((resolve) => {
 			this.server = WS.createServer((connection) => {
@@ -72,10 +78,16 @@ class Relay {
 	}
 
 	close() {
-		if (this.server) {
-			this.server.close();
-			this.server = null;
+		if (!this.server) return;
+
+		// NodeWS.Server has no close() of its own - it wraps a net server on
+		// .socket, and holds the live connections in .connections.
+		for (const connection of this.server.connections.slice()) {
+			try { connection.close(1000, "arena shutting down"); } catch (err) { /* already gone */ }
 		}
+		this.server.socket.close();
+		this.server = null;
+		this.streams.clear();
 	}
 
 	get stats() {

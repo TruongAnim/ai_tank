@@ -64,6 +64,14 @@ class MemoryStore {
 		return this.bots.get(botId) || null;
 	}
 
+	async updateBot(botId, patch) {
+		const existing = this.bots.get(botId);
+		if (!existing) return null;
+		const updated = {...existing, ...patch};
+		this.bots.set(botId, updated);
+		return updated;
+	}
+
 	async listBots(options = {}) {
 		let all = Array.from(this.bots.values());
 		if (options.ownerUid) {

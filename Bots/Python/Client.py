@@ -18,10 +18,17 @@ import struct
 import sys
 
 # Find the bundled PyWS package. Works when this file sits in Bots/Python, when
-# PyWS is copied next to the bot, and when the bot is copied into Arena.
+# PyWS is copied next to the bot, when the bot is copied into Arena, and when
+# the arena runs it from an upload directory - in that last case nothing is
+# nearby, so the judge points at the SDK with AI_TANK_SDK.
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PARENT = os.path.dirname(_HERE)
-for _candidate in (_HERE, _PARENT, os.path.join(_PARENT, "Bots", "Python")):
+_SDK = os.environ.get("AI_TANK_SDK")
+_SEARCH = [_HERE, _PARENT, os.path.join(_PARENT, "Bots", "Python")]
+if _SDK:
+    _SEARCH.insert(0, os.path.join(_SDK, "Bots", "Python"))
+
+for _candidate in _SEARCH:
     if os.path.isdir(os.path.join(_candidate, "PyWS")):
         sys.path.insert(0, _candidate)
         break
