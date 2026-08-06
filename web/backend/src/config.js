@@ -90,7 +90,9 @@ function describe() {
 	lines.push("bot dir            " + config.botDir);
 	lines.push("replay dir         " + config.replayDir);
 	if (config.firebase.configured) {
-		lines.push("firebase           " + (config.firebase.projectId || "(project id from service account)"));
+		// The project id itself is printed by check-config, once the service
+		// account has actually been parsed.
+		lines.push("firebase           " + config.firebase.serviceAccountPath);
 	} else if (config.firebase.serviceAccountPath) {
 		lines.push("firebase           NOT READY - no file at " + config.firebase.serviceAccountPath);
 	} else {

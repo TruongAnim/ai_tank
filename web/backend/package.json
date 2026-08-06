@@ -5,7 +5,10 @@
   "description": "Match judge and web API for the AI tank arena",
   "main": "src/index.js",
   "scripts": {
-    "judge": "node src/judge/cli.js"
+    "check": "node src/check-config.js",
+    "arena": "node src/dev-arena.js",
+    "judge": "node src/judge/cli.js",
+    "test": "node test/store.test.js && node test/judge.test.js"
   },
   "engines": {
     "node": ">=18"

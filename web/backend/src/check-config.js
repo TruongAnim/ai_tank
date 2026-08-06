@@ -25,6 +25,12 @@ async function main() {
 		return;
 	}
 
+	// Say which project, so it is obvious when the wrong key is in place.
+	const {getApp} = require("./firebase/admin");
+	const projectId = getApp().options.projectId;
+	console.log("project            " + projectId);
+	console.log("");
+
 	// Configured is not the same as working. Touch both services.
 	process.stdout.write("firestore          ");
 	try {

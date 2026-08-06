@@ -100,13 +100,15 @@ Then edit `.env` so it reads:
 FIREBASE_SERVICE_ACCOUNT=secrets/serviceAccount.json
 ```
 
-Check that it worked:
+Check that it worked. From `web/backend`:
 
 ```bash
-node web/backend/src/check-config.js
+npm run check
 ```
 
-You should see your project id instead of `not configured`.
+You should see your project id instead of `not configured`, and both
+`firestore` and `auth` reported as reachable — being configured is not the same
+as working, so this actually calls both services.
 
 ## 8. Get the frontend config
 
