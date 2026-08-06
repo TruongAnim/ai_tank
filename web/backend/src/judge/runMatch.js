@@ -106,8 +106,9 @@ function waitForServerReady(server, timeoutMs) {
  * @param {number} options.port        loopback port for the game server
  * @param {number} [options.timeoutMs]
  * @param {string} [options.runAsUser] unused for now, see docs/DEPLOYMENT.md
- * @param {function} [options.onPacket] called with each broadcast packet, for
- *                                      live spectating (added in the next step)
+ * @param {function} [options.onServerReady] async, called with the port once the
+ *                   game server is listening and before the bots connect. This
+ *                   is where a spectator attaches, so no packet is missed.
  * @returns {Promise<object>} the match summary from lib/replayDecoder
  */
 async function runMatch(options) {
@@ -154,6 +155,12 @@ async function runMatch(options) {
 		server.stderr.on("data", (c) => serverLog.push(c.toString()));
 
 		await waitForServerReady(server, 10000);
+
+		// Attach the spectator before the bots, so the relay records the match
+		// from its very first packet.
+		if (options.onServerReady) {
+			await options.onServerReady(port);
+		}
 
 		// The server exits by itself once the match is decided and the replay
 		// has been flushed to disk.
