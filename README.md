@@ -151,6 +151,8 @@ exits on its own when the match ends.
   a bot in a language that has no template yet
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — running this as a service: the
   `botrunner` user, measured resource use, timeouts, serving replays
+- [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) — connecting the arena to a
+  Firebase project for accounts and stored matches
 - `docs/Website guide.doc` — the original contest handout
 
 ## Notes

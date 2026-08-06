@@ -16,6 +16,18 @@ __pycache__/
 # Node
 node_modules/
 
+# Secrets. The Firebase service account is a private key that grants full
+# admin access to the project - it must never be committed.
+.env
+*.env
+!*.env.example
+serviceAccount*.json
+firebase-adminsdk*.json
+web/backend/secrets/
+
+# Uploaded bots and generated replays
+data/
+
 # Visual Studio / C++ build output
 .vs/
 [Dd]ebug/

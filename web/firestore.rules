@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// ====================================================================================
+// Everything is world readable and nothing is client writable.
+//
+// Browsers read directly so the match board updates itself through a realtime
+// listener, and spectating needs no account. Every write goes through the
+// backend, which uses the Admin SDK - and the Admin SDK bypasses these rules by
+// design, so locking clients out entirely costs nothing.
+//
+// The consequence to keep in mind: never put anything private in these
+// collections. No email addresses, no bot source code, no tokens.
+// ====================================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /bots/{botId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /matches/{matchId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Anything not listed above is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
