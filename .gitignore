@@ -39,3 +39,6 @@ web/backend/secrets/
 *.obj
 *.pdb
 *.ilk
+
+# Vite build output
+web/frontend/dist/

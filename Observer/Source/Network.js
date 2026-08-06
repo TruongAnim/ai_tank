@@ -88,8 +88,10 @@ function Network(host, port, path) {
 
 function Replay (path) {
 	var request = new XMLHttpRequest();
-	request.open("POST", path, true);
-	request.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+	// GET, because this is fetching a file. It used to POST, which happens to
+	// work against a hand-written file server but is rejected by anything that
+	// serves static files properly - express.static answers POST with a 404.
+	request.open("GET", path, true);
 	request.onload = function(e) {
 		if (request.readyState == 4 && request.status == 200) {
 			if (request.response != "") {
