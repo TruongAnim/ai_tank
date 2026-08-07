@@ -1,5 +1,5 @@
 <script setup>
-import {ref, onMounted} from "vue";
+import {ref, onMounted, watch} from "vue";
 import {RouterLink, RouterView} from "vue-router";
 import {currentUser, authReady, signOut, restoreDeveloperSession} from "./firebase";
 import {api} from "./api";
@@ -19,6 +19,19 @@ onMounted(async () => {
 		// Backend down. The sign-in button will fail with a clearer message.
 	}
 });
+
+// Firebase knows who signed in; the backend does not until someone tells it.
+// Without this the first thing a new player sees on their own profile is
+// "No such player", because no user record exists until they upload a bot.
+watch(currentUser, async (user) => {
+	if (!user) return;
+	try {
+		await api.me();
+	} catch (err) {
+		// A rejected token means the backend cannot verify this session. The
+		// next action will surface it with a message that fits the action.
+	}
+}, {immediate: true});
 </script>
 
 <template>

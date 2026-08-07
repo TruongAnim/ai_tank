@@ -28,15 +28,31 @@ const initials = computed(() => {
 	return n.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 });
 
+async function load() {
+	const data = await api.profile(props.uid);
+	profile.value = data.user;
+	bots.value = data.bots;
+	stats.value = data.stats;
+	matches.value = (await api.listMatches({uid: props.uid, limit: 50})).matches;
+}
+
 async function refresh() {
 	error.value = "";
 	try {
-		const data = await api.profile(props.uid);
-		profile.value = data.user;
-		bots.value = data.bots;
-		stats.value = data.stats;
-		matches.value = (await api.listMatches({uid: props.uid, limit: 50})).matches;
+		await load();
 	} catch (err) {
+		// Your own profile can 404 in the moment between signing in and the
+		// backend hearing about it. Register, then try once more.
+		if (isMe.value) {
+			try {
+				await api.me();
+				await load();
+				return;
+			} catch (retryError) {
+				error.value = retryError.message;
+				return;
+			}
+		}
 		error.value = err.message;
 	}
 }
