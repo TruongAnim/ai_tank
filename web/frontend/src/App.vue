@@ -40,6 +40,7 @@ watch(currentUser, async (user) => {
 		<RouterLink to="/" class="tab">Matches</RouterLink>
 		<RouterLink to="/bots" class="tab">Bots</RouterLink>
 		<RouterLink to="/stats" class="tab">Stats</RouterLink>
+		<RouterLink to="/guide" class="tab">Guide</RouterLink>
 		<span class="spacer"></span>
 
 		<template v-if="authReady || authMode === 'dev'">

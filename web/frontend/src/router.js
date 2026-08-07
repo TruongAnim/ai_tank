@@ -4,6 +4,7 @@ import MatchesView from "./views/MatchesView.vue";
 import BotsView from "./views/BotsView.vue";
 import WatchView from "./views/WatchView.vue";
 import StatsView from "./views/StatsView.vue";
+import GuideView from "./views/GuideView.vue";
 import ProfileView from "./views/ProfileView.vue";
 
 // The three header tabs are the whole arena. Anything about one person lives
@@ -14,6 +15,7 @@ export const router = createRouter({
 		{path: "/", name: "matches", component: MatchesView},
 		{path: "/bots", name: "bots", component: BotsView},
 		{path: "/stats", name: "stats", component: StatsView},
+		{path: "/guide", name: "guide", component: GuideView},
 		{path: "/watch/:id", name: "watch", component: WatchView, props: true},
 		{path: "/u/:uid", name: "profile", component: ProfileView, props: true}
 	],

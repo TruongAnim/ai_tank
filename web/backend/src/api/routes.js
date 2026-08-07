@@ -17,6 +17,7 @@ const path = require("path");
 
 const {config} = require("../config");
 const {identify, requireUser, AuthError} = require("../firebase/auth");
+const {createDownloadRouter} = require("./downloads");
 
 // A bot is one file. Anything this size is not a tank bot.
 const MAX_BOT_BYTES = 256 * 1024;
@@ -46,6 +47,9 @@ function createRouter({store, queue, relay}) {
 		await store.upsertUser(user);
 		res.json({user});
 	}));
+
+	// Bot templates and the rules document, for the guide page.
+	router.use("/downloads", createDownloadRouter());
 
 	router.get("/users/:uid", wrap(async (req, res) => {
 		const uid = req.params.uid;

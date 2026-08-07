@@ -54,6 +54,8 @@ export const api = {
 
 	profile: (uid) => call("GET", "/users/" + encodeURIComponent(uid)),
 
+	downloads: () => call("GET", "/downloads"),
+
 	listBots: (uid) => call("GET", "/bots" + (uid ? "?uid=" + encodeURIComponent(uid) : "")),
 	uploadBot: (name, language, source) => call("POST", "/bots", {name, language, source}),
 	deleteBot: (id) => call("DELETE", "/bots/" + id),
