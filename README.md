@@ -23,14 +23,37 @@ Originally the SDK for the Gameloft HAN AI-Contest 2016.
 
 ## Quick start
 
-Watch two of the bundled example bots fight, with the Observer opening
-automatically:
+### The website
+
+```bash
+scripts/web.sh --local
+```
+
+Then open **http://127.0.0.1:5173**, click *Continue as Local Developer*, upload
+a bot on your profile and challenge someone.
+
+`--local` keeps everything in memory and never touches Firebase, which is the
+fastest way to try things: no account, no setup, and nothing you do is kept.
+Drop the flag to run against your real Firebase project once
+[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) is done — then sign-in is
+Google and the data survives a restart.
+
+The script starts both halves and waits for the API before opening the frontend.
+To run them yourself, in two terminals:
+
+```bash
+cd web/backend  && npm start     # API on 8080, relay on 8081
+cd web/frontend && npm run dev    # site on 5173, proxies to the backend
+```
+
+### One match, no website
 
 ```bash
 scripts/match.sh Bots/Python/Client.py Bots/Javascript/Client.js
 ```
 
-On Windows, put your bots in `Arena/` and run `scripts\match.bat`.
+Opens the Observer automatically. On Windows, put your bots in `Arena/` and run
+`scripts\match.bat`.
 
 ## Writing a bot
 

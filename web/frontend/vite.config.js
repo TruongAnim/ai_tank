@@ -7,6 +7,10 @@ import vue from "@vitejs/plugin-vue";
 export default defineConfig({
 	plugins: [vue()],
 	server: {
+		// Vite defaults to "localhost", which on macOS binds IPv6 only - so
+		// http://127.0.0.1:5173 refuses the connection while localhost works.
+		// Pin it so every URL in the docs behaves the same way.
+		host: "127.0.0.1",
 		port: 5173,
 		proxy: {
 			"/api": "http://127.0.0.1:8080",
