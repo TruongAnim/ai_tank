@@ -1,29 +1,33 @@
 <script setup>
-import {ref, onMounted, watch} from "vue";
-import {currentUser, authReady} from "../firebase";
+import {ref, onMounted} from "vue";
+import {RouterLink} from "vue-router";
+import {currentUser} from "../firebase";
 import {api} from "../api";
 
+// Arena-wide only. Anything about one player lives on their profile.
 const site = ref(null);
-const mine = ref(null);
 const error = ref("");
 
 async function refresh() {
 	try {
 		site.value = (await api.stats()).stats;
-		mine.value = currentUser.value ? (await api.stats(currentUser.value.uid)).stats : null;
 	} catch (err) {
 		error.value = err.message;
 	}
 }
 
 onMounted(refresh);
-watch(currentUser, refresh);
-watch(authReady, refresh);
 </script>
 
 <template>
 	<h1>Stats</h1>
-	<p class="sub">Everything that has happened in this arena.</p>
+	<p class="sub">
+		Everything that has happened in this arena.
+		<template v-if="currentUser">
+			Your own numbers are on
+			<RouterLink :to="'/u/' + currentUser.uid">your profile</RouterLink>.
+		</template>
+	</p>
 
 	<div v-if="error" class="error">{{ error }}</div>
 
@@ -60,7 +64,7 @@ watch(authReady, refresh);
 			</div>
 		</div>
 
-		<div class="card" style="margin-bottom:26px">
+		<div class="card">
 			<label>Bots by language</label>
 			<table>
 				<tbody>
@@ -69,15 +73,11 @@ watch(authReady, refresh);
 				</tbody>
 			</table>
 		</div>
-	</template>
 
-	<template v-if="mine">
-		<h1>Yours</h1>
-		<div class="grid" style="grid-template-columns: repeat(4, 1fr)">
-			<div class="stat"><div class="n">{{ mine.bots }}</div><div class="k">bots</div></div>
-			<div class="stat"><div class="n">{{ mine.matches }}</div><div class="k">matches</div></div>
-			<div class="stat"><div class="n">{{ mine.finished }}</div><div class="k">finished</div></div>
-			<div class="stat"><div class="n">{{ mine.averageSeconds }}s</div><div class="k">average length</div></div>
-		</div>
+		<p class="muted" style="margin-top:20px; font-size:13px">
+			Team 1 plays the left side and Team 2 the right. A lopsided split
+			between them means the map or the starting positions favour one side,
+			not that one language is better.
+		</p>
 	</template>
 </template>

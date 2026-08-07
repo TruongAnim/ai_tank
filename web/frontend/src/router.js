@@ -4,13 +4,20 @@ import MatchesView from "./views/MatchesView.vue";
 import BotsView from "./views/BotsView.vue";
 import WatchView from "./views/WatchView.vue";
 import StatsView from "./views/StatsView.vue";
+import ProfileView from "./views/ProfileView.vue";
 
+// The three header tabs are the whole arena. Anything about one person lives
+// under /u/<uid>, which is also where you manage your own bots.
 export const router = createRouter({
 	history: createWebHistory(),
 	routes: [
 		{path: "/", name: "matches", component: MatchesView},
 		{path: "/bots", name: "bots", component: BotsView},
+		{path: "/stats", name: "stats", component: StatsView},
 		{path: "/watch/:id", name: "watch", component: WatchView, props: true},
-		{path: "/stats", name: "stats", component: StatsView}
-	]
+		{path: "/u/:uid", name: "profile", component: ProfileView, props: true}
+	],
+	scrollBehavior() {
+		return {top: 0};
+	}
 });

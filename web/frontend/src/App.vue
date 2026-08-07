@@ -31,8 +31,10 @@ onMounted(async () => {
 
 		<template v-if="authReady || authMode === 'dev'">
 			<div v-if="currentUser" class="who">
-				<img v-if="currentUser.photoURL" :src="currentUser.photoURL" alt="" />
-				<span>{{ currentUser.displayName }}</span>
+				<RouterLink :to="'/u/' + currentUser.uid" class="me">
+					<img v-if="currentUser.photoURL" :src="currentUser.photoURL" alt="" />
+					<span>{{ currentUser.displayName }}</span>
+				</RouterLink>
 				<button class="ghost" @click="signOut">Sign out</button>
 			</div>
 			<SignIn v-else :auth-mode="authMode" />
@@ -43,3 +45,12 @@ onMounted(async () => {
 		<RouterView />
 	</div>
 </template>
+
+<style scoped>
+.me {
+	display: flex; align-items: center; gap: 9px;
+	color: var(--text); text-decoration: none;
+}
+.me:hover { color: var(--accent); text-decoration: none; }
+.me img { width: 26px; height: 26px; border-radius: 50%; }
+</style>

@@ -77,10 +77,11 @@ onUnmounted(() => {
 <template>
 	<h1>Matches</h1>
 	<p class="sub">
+		Every match in the arena.
 		<span v-if="queue">
-			{{ queue.running }} running, {{ queue.queued }} waiting, {{ queue.slots }} slots
+			{{ queue.running }} running, {{ queue.queued }} waiting, {{ queue.slots }} slots.
 		</span>
-		<span v-if="live" class="muted"> &middot; updating live</span>
+		<span v-if="live" class="muted">Updating live.</span>
 	</p>
 
 	<div v-if="error" class="error" style="margin-bottom:14px">{{ error }}</div>

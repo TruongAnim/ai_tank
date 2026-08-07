@@ -9,8 +9,7 @@
 
 import {initializeApp} from "firebase/app";
 import {
-	getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged,
-	createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile
+	getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged
 } from "firebase/auth";
 import {getFirestore} from "firebase/firestore";
 import {ref} from "vue";
@@ -46,36 +45,22 @@ onAuthStateChanged(auth, (user) => {
 	authReady.value = true;
 });
 
+/**
+ * Google is the only real sign-in.
+ *
+ * Email and password was tried and removed: it adds an account store to look
+ * after, and it lets anyone who finds the site create an account. Google gives
+ * a name and an avatar for free, which the profile pages want anyway.
+ */
 export function signInWithGoogle() {
 	return signInWithPopup(auth, new GoogleAuthProvider());
-}
-
-/**
- * Email and password, with no verification step.
- *
- * Firebase does not require a verified email to sign in - emailVerified is
- * just a flag, and nothing here reads it. That makes throwaway accounts easy,
- * which is the point, but it also means anyone who reaches the site can create
- * one. See docs/FIREBASE_SETUP.md.
- */
-export async function signUpWithEmail(email, password, displayName) {
-	const credential = await createUserWithEmailAndPassword(auth, email, password);
-	const name = (displayName || "").trim() || email.split("@")[0];
-	await updateProfile(credential.user, {displayName: name});
-	// The reactive user was captured before the profile was set.
-	currentUser.value = auth.currentUser;
-	return credential.user;
-}
-
-export function signInWithEmail(email, password) {
-	return signInWithEmailAndPassword(auth, email, password);
 }
 
 export function signOut() {
 	if (devUser.value) {
 		devUser.value = null;
 		currentUser.value = null;
-		try { localStorage.removeItem("ai-tank-dev-session"); } catch (err) { /* ignore */ }
+		try { localStorage.removeItem(DEV_SESSION_KEY); } catch (err) { /* ignore */ }
 		return Promise.resolve();
 	}
 	return fbSignOut(auth);
@@ -84,18 +69,20 @@ export function signOut() {
 /** Firebase error codes are not sentences. Turn them into ones. */
 export function describeAuthError(error) {
 	switch (error && error.code) {
-		case "auth/invalid-email": return "That does not look like an email address.";
-		case "auth/missing-password": return "Enter a password.";
-		case "auth/weak-password": return "Use at least 6 characters.";
-		case "auth/email-already-in-use": return "That email already has an account. Sign in instead.";
-		case "auth/invalid-credential":
-		case "auth/wrong-password":
-		case "auth/user-not-found": return "Wrong email or password.";
-		case "auth/too-many-requests": return "Too many attempts. Wait a moment.";
+		// Closing the popup is a decision, not a failure.
+		case "auth/popup-closed-by-user":
+		case "auth/cancelled-popup-request":
+			return "";
+		case "auth/popup-blocked":
+			return "Your browser blocked the sign-in popup. Allow popups for this site.";
+		case "auth/unauthorized-domain":
+			return "This domain is not in the Firebase authorised list yet.";
 		case "auth/operation-not-allowed":
-			return "Email sign-in is not enabled on this Firebase project yet.";
-		case "auth/popup-closed-by-user": return "";
-		default: return (error && error.message) || "Sign-in failed.";
+			return "Google sign-in is not enabled on this Firebase project yet.";
+		case "auth/network-request-failed":
+			return "Network problem. Try again.";
+		default:
+			return (error && error.message) || "Sign-in failed.";
 	}
 }
 

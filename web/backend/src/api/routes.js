@@ -47,6 +47,28 @@ function createRouter({store, queue, relay}) {
 		res.json({user});
 	}));
 
+	router.get("/users/:uid", wrap(async (req, res) => {
+		const uid = req.params.uid;
+		const [user, bots, stats] = await Promise.all([
+			store.getUser(uid),
+			store.listBots({ownerUid: uid}),
+			store.stats({uid})
+		]);
+
+		// Someone can own bots without a user record - the record is written
+		// when they call /me, and a profile may be opened from a bot row before
+		// that ever happens. Rebuild enough of one from the bots.
+		const profile = user || (bots.length ? {
+			uid,
+			displayName: bots[0].ownerName,
+			photoURL: null,
+			createdAt: bots[bots.length - 1].createdAt
+		} : null);
+
+		if (!profile) throw new ApiError(404, "No such player.");
+		res.json({user: profile, bots, stats});
+	}));
+
 	// ------------------------------------------------------------------ bots
 	router.get("/bots", wrap(async (req, res) => {
 		const bots = await store.listBots({

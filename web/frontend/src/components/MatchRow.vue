@@ -23,10 +23,10 @@ const watchable = computed(() =>
 	<tr>
 		<td>
 			<span class="t1">{{ match.p1.botName }}</span>
-			<span class="muted"> ({{ match.p1.displayName }})</span>
+			<span class="muted"> (<RouterLink :to="'/u/' + match.p1.ownerUid">{{ match.p1.displayName }}</RouterLink>)</span>
 			<span class="muted"> vs </span>
 			<span class="t2">{{ match.p2.botName }}</span>
-			<span class="muted"> ({{ match.p2.displayName }})</span>
+			<span class="muted"> (<RouterLink :to="'/u/' + match.p2.ownerUid">{{ match.p2.displayName }}</RouterLink>)</span>
 		</td>
 		<td>
 			<span class="pill" :class="match.status">{{ match.status }}</span>
