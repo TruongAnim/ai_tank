@@ -9,15 +9,25 @@ import SignIn from "./components/SignIn.vue";
 // thing until told otherwise, so a slow health check never flashes a
 // developer shortcut on a production site.
 const authMode = ref("firebase");
+const backendDown = ref(false);
 
-onMounted(async () => {
+async function checkBackend() {
 	try {
 		const health = await api.health();
 		if (health.auth) authMode.value = health.auth;
 		if (health.auth === "dev") restoreDeveloperSession();
+		backendDown.value = false;
 	} catch (err) {
-		// Backend down. The sign-in button will fail with a clearer message.
+		// Without this the site looks fine and simply does nothing: pages
+		// render, but every download and every action fails silently.
+		backendDown.value = true;
 	}
+}
+
+onMounted(() => {
+	checkBackend();
+	// Cheap, and it clears the warning by itself once the backend is back.
+	setInterval(checkBackend, 10000);
 });
 
 // Firebase knows who signed in; the backend does not until someone tells it.
@@ -61,7 +71,13 @@ watch(currentUser, async (user) => {
 		Google would show your real name in the header while your bots and
 		matches belonged to someone else - worse than not offering it.
 	-->
-	<div v-if="authMode === 'dev'" class="local-banner">
+	<div v-if="backendDown" class="down-banner">
+		<strong>The arena backend is not responding.</strong>
+		Downloads, uploads and matches will not work until it is back.
+		Start it with <span class="mono">scripts/web.sh</span>.
+	</div>
+
+	<div v-else-if="authMode === 'dev'" class="local-banner">
 		<strong>Local mode.</strong>
 		Data is kept in memory and Google sign-in is off.
 		Restart with <span class="mono">scripts/web.sh</span> (no
@@ -89,4 +105,13 @@ watch(currentUser, async (user) => {
 	font-size: 13px;
 }
 .local-banner strong { color: var(--accent); font-weight: 600; }
+
+.down-banner {
+	background: rgba(229, 72, 77, .12);
+	border-bottom: 1px solid rgba(229, 72, 77, .4);
+	color: var(--muted);
+	padding: 9px 20px;
+	font-size: 13px;
+}
+.down-banner strong { color: var(--danger); font-weight: 600; }
 </style>
