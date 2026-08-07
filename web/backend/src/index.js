@@ -19,6 +19,7 @@ const {getStore} = require("./data/store");
 const {createRouter} = require("./api/routes");
 const {Relay} = require("./live/relay");
 const {MatchQueue} = require("./queue/matchQueue");
+const {killAllMatches} = require("./judge/runMatch");
 const {TYPES} = require("./static");
 
 async function main() {
@@ -65,6 +66,22 @@ async function main() {
 		app.use(express.static(frontendDist));
 		app.get(/^(?!\/api|\/replays|\/Observer).*/, (req, res) => {
 			res.sendFile(path.join(frontendDist, "index.html"));
+		});
+	}
+
+	// Bots are spawned detached so they outlive a hiccup in this process. That
+	// also means a plain kill leaves them running, so shut them down on the way
+	// out or every restart leaks a game server and two bots per live match.
+	let shuttingDown = false;
+	for (const signal of ["SIGINT", "SIGTERM"]) {
+		process.on(signal, () => {
+			if (shuttingDown) return;
+			shuttingDown = true;
+			const killed = killAllMatches();
+			console.log("");
+			console.log("Shutting down" + (killed ? ", stopped " + killed + " match process(es)" : ""));
+			relay.close();
+			process.exit(0);
 		});
 	}
 

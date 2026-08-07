@@ -25,6 +25,12 @@ const KEY_TEAM_2 = 11;
 // replay write, then kill everything regardless.
 const DEFAULT_TIMEOUT_MS = 180000;
 
+// Every child of every running match. The finally block in runMatch clears its
+// own, but a signal to this process kills it before finally ever runs - so
+// shutdown needs a way to reach them, or a restart leaves a game server and two
+// bots per match running forever.
+const liveChildren = new Set();
+
 class MatchError extends Error {
 	constructor(message, reason) {
 		super(message);
@@ -144,6 +150,8 @@ async function runMatch(options) {
 			}
 		});
 		children.push(child);
+		liveChildren.add(child);
+		child.once("exit", () => liveChildren.delete(child));
 		return child;
 	};
 
@@ -198,8 +206,26 @@ async function runMatch(options) {
 	} finally {
 		if (timer) clearTimeout(timer);
 		// Nothing survives this function, whatever happened above.
-		children.forEach(killTree);
+		children.forEach((child) => {
+			killTree(child);
+			liveChildren.delete(child);
+		});
 	}
 }
 
-module.exports = {runMatch, MatchError, KEY_TEAM_1, KEY_TEAM_2};
+/**
+ * Kill every process of every running match.
+ *
+ * For shutdown. Bots are detached so they survive their parent, which is what
+ * keeps a match alive across a hiccup but also what leaks them on a restart.
+ */
+function killAllMatches() {
+	const count = liveChildren.size;
+	for (const child of liveChildren) {
+		killTree(child);
+	}
+	liveChildren.clear();
+	return count;
+}
+
+module.exports = {runMatch, killAllMatches, MatchError, KEY_TEAM_1, KEY_TEAM_2};
