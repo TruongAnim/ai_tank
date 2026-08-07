@@ -1,0 +1,44 @@
+# macOS
+.DS_Store
+
+# Match replays are generated output. Observer/indexReplay.html reads Last.glr,
+# which every match overwrites, so none of them belong in git.
+Server/Replay/*.glr
+
+# Bots dropped into the arena belong to whoever is testing, not to the repo
+Arena/*
+!Arena/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node
+node_modules/
+
+# Secrets. The Firebase service account is a private key that grants full
+# admin access to the project - it must never be committed.
+.env
+*.env
+!*.env.example
+serviceAccount*.json
+firebase-adminsdk*.json
+web/backend/secrets/
+
+# Uploaded bots and generated replays. Leading slash so this only means the
+# directory at the repository root - a bare "data/" would also swallow
+# web/backend/src/data/, which is source code.
+/data/
+
+# Visual Studio / C++ build output
+.vs/
+[Dd]ebug/
+[Rr]elease/
+*.suo
+*.user
+*.obj
+*.pdb
+*.ilk
+
+# Vite build output
+web/frontend/dist/

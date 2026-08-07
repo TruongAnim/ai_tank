@@ -1,0 +1,6 @@
+# The original SDK sources use CRLF; leave them exactly as they are so diffs
+# stay readable. Shell scripts must keep LF or they will not run on Unix.
+* -text
+
+*.sh text eol=lf
+*.bat text eol=crlf

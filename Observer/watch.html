@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+	<meta charset=utf-8>
+	<title>Watch a match</title>
+
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+	<style>
+		body {
+			margin: 0;
+		}
+
+		canvas {
+			padding-left: 0;
+			padding-right: 0;
+			display: block;
+		}
+
+		@font-face {
+			font-family: "BlackOpsOne";
+			src: url('Fonts/BlackOpsOne.ttf') format('truetype');
+			src: local('☺'),
+				url('Fonts/BlackOpsOne.woff') format('woff');
+		}
+	</style>
+</head>
+
+<body>
+	<!--
+		Watch a match through the arena relay, live or from a replay.
+
+		    watch.html?match=<id>            live, relay on this same origin
+		    watch.html?match=<id>&relay=8081 live, relay on another port (dev)
+		    watch.html?replay=<url>          a finished match
+
+		The Observer itself does not care which of the two it gets: it builds
+		its timeline from the packets either way, so live matches can be
+		scrubbed backwards exactly like replays.
+	-->
+	<script>
+		(function () {
+			var params = new URLSearchParams(location.search);
+
+			var replay = params.get("replay");
+			var matchId = params.get("match");
+
+			// Replay mode wins if a file was given.
+			g_replayFileName = replay || "";
+
+			g_serverHost = params.get("relayHost") || location.hostname || "127.0.0.1";
+			g_serverPort = params.get("relay") || location.port || (location.protocol === "https:" ? "443" : "80");
+			g_serverPath = matchId ? "/watch/" + matchId : "";
+
+			if (!replay && !matchId) {
+				document.write("Nothing to watch. Pass ?match=&lt;id&gt; or ?replay=&lt;url&gt;.");
+			}
+		})();
+	</script>
+
+	<script src="Source/Engine/GraphicEngine.js"></script>
+	<script src="Source/Engine/InputEngine.js"></script>
+	<script src="Source/Engine/ParticleEngine.js"></script>
+	<script src="Source/Engine/StateEngine.js"></script>
+	<script src="Source/Engine/SoundEngine.js"></script>
+
+	<script src="Source/Object/Particle.js"></script>
+	<script src="Source/Object/Obstacle.js"></script>
+	<script src="Source/Object/Tank.js"></script>
+	<script src="Source/Object/Bullet.js"></script>
+	<script src="Source/Object/Base.js"></script>
+	<script src="Source/Object/PowerUp.js"></script>
+	<script src="Source/Object/Explosion.js"></script>
+	<script src="Source/Object/Strike.js"></script>
+
+	<script src="Source/State/GSLoader.js"></script>
+	<script src="Source/State/GSActionPhase.js"></script>
+
+	<script src="Source/Network.js"></script>
+	<script src="Source/Core.js"></script>
+	<script src="Source/Main.js"></script>
+</body>
+</html>

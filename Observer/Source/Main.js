@@ -9,7 +9,8 @@ var g_gsActionPhase;
 function LoadAllState () {
 	// Create, but not connect yet
 	if (g_replayFileName == "") {
-		g_network = new Network(g_serverHost, g_serverPort);
+		g_network = new Network(g_serverHost, g_serverPort,
+			typeof g_serverPath != "undefined" ? g_serverPath : "");
 	}
 	else {
 		g_replay = new Replay(g_replayFileName);

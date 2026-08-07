@@ -21,13 +21,17 @@ var COMMAND_UPDATE_TIME = 15;
 var COMMAND_CONTROL_USE_POWERUP = 16;
 var COMMAND_UPDATE_STRIKE = 17;
 
-function Network(host, port) {
+// path is optional. Empty means "talk straight to a game server", which is what
+// index.html does. The arena website passes "/watch/<matchId>" to reach the
+// relay, which speaks the same protocol.
+function Network(host, port, path) {
 	var instance = this;
 	var socket = null;
 	var socketStatus = SOCKET_IDLE;
-	
+
 	this.Connect = function () {
-		socket = new WebSocket("ws://" + host + ":" + port);
+		var scheme = (typeof location != "undefined" && location.protocol == "https:") ? "wss://" : "ws://";
+		socket = new WebSocket(scheme + host + ":" + port + (path || ""));
 		socket.binaryType = "arraybuffer";
 		socket.onopen = function() {
 			console.log ("Socket connected");
@@ -84,8 +88,10 @@ function Network(host, port) {
 
 function Replay (path) {
 	var request = new XMLHttpRequest();
-	request.open("POST", path, true);
-	request.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+	// GET, because this is fetching a file. It used to POST, which happens to
+	// work against a hand-written file server but is rejected by anything that
+	// serves static files properly - express.static answers POST with a 404.
+	request.open("GET", path, true);
 	request.onload = function(e) {
 		if (request.readyState == 4 && request.status == 200) {
 			if (request.response != "") {

@@ -131,7 +131,7 @@ module.exports = function Bullet (game, team, id) {
 				{
 					this.m_needToAnnounceHit = true;
 					this.m_live = false;
-					base = game.GetBase(tempX, tempY);
+					var base = game.GetBase(tempX, tempY);
 					if(base != null) {
 						base.Hit(this.m_damage);
 					}
@@ -151,7 +151,7 @@ module.exports = function Bullet (game, team, id) {
 					this.m_needToAnnounceHit = true;
 					this.m_live = false;
 					if(game.m_map[tempY * Setting.MAP_W + tempX] == Enum.BLOCK_SOFT_OBSTACLE) {
-						obstacle = game.GetObstacle(tempX, tempY);
+						var obstacle = game.GetObstacle(tempX, tempY);
 						if(obstacle != null) {
 							obstacle.Hit(this.m_damage);
 						}

@@ -104,8 +104,8 @@ module.exports = function Game (key1, key2, replayFilename) {
 				instance.m_state = Enum.STATE_FINISHED;
 			}
 			
-			matchResultPacket = instance.GetMatchResultPackage();
-			stateUpdatePacket = instance.GetStateUpdatePacket();
+			var matchResultPacket = instance.GetMatchResultPackage();
+			var stateUpdatePacket = instance.GetStateUpdatePacket();
 			
 			instance.Broadcast (stateUpdatePacket + matchResultPacket);
 			instance.AddToReplay (matchResultPacket);
@@ -135,8 +135,8 @@ module.exports = function Game (key1, key2, replayFilename) {
 				instance.m_state = Enum.STATE_FINISHED;
 			}
 			
-			matchResultPacket = instance.GetMatchResultPackage();
-			stateUpdatePacket = instance.GetStateUpdatePacket();
+			var matchResultPacket = instance.GetMatchResultPackage();
+			var stateUpdatePacket = instance.GetStateUpdatePacket();
 			
 			instance.Broadcast (stateUpdatePacket + matchResultPacket);
 			instance.AddToReplay (matchResultPacket);
@@ -167,12 +167,45 @@ module.exports = function Game (key1, key2, replayFilename) {
 	}
 	
 	
+	// Payload size of every command a client is allowed to send, so a truncated
+	// packet is rejected before we try to decode fields that are not there.
+	var CLIENT_COMMAND_LENGTH = {};
+	CLIENT_COMMAND_LENGTH[Enum.COMMAND_SEND_KEY] = 1;
+	CLIENT_COMMAND_LENGTH[Enum.COMMAND_CONTROL_PLACE] = 3;
+	CLIENT_COMMAND_LENGTH[Enum.COMMAND_CONTROL_UPDATE] = 4;
+	CLIENT_COMMAND_LENGTH[Enum.COMMAND_CONTROL_USE_POWERUP] = 9;
+
+	// A bot is a separate program written by someone else. Anything it sends is
+	// untrusted input, including from an honest player whose bot simply has a
+	// bug. Never let a bad packet take the match down.
 	this.OnCommand = function (sender, data) {
-		var readOffset = 0; 
+		try {
+			this.OnCommandUnsafe (sender, data);
+		}
+		catch (error) {
+			console.log ("Dropped a bad packet from player index " + sender + ": " + error.message);
+		}
+	}
+
+	this.OnCommandUnsafe = function (sender, data) {
+		var readOffset = 0;
 		while (true) {
-			var command = Network.DecodeUInt8 (data, readOffset); 
+			var command = Network.DecodeUInt8 (data, readOffset);
 			readOffset++;
-			
+
+			// PING echoes the whole packet back, so it has no fixed length.
+			if (command != Enum.COMMAND_PING) {
+				var needed = CLIENT_COMMAND_LENGTH[command];
+				if (needed === undefined) {
+					console.log ("Invalid command id: " + command);
+					return;
+				}
+				if (readOffset + needed > data.length) {
+					console.log ("Truncated command " + command + ", dropping the rest of the packet");
+					return;
+				}
+			}
+
 			if (command == Enum.COMMAND_PING) {
 				// Receive a ping? Just send it back.
 				this.Send (sender, data);
@@ -250,13 +283,20 @@ module.exports = function Game (key1, key2, replayFilename) {
 					var dir = Network.DecodeUInt8 (data, readOffset); 		readOffset++;
 					var move = Network.DecodeUInt8 (data, readOffset); 		readOffset++;
 					var shoot = Network.DecodeUInt8 (data, readOffset); 	readOffset++;
-					
-					this.m_tanks[team][id].Turn(dir);
-					if (move) {
-						this.m_tanks[team][id].Move();
+
+					// An off-by-one in a bot's tank loop used to crash the match.
+					var tank = this.m_tanks[team][id];
+					if (tank == null) {
+						console.log ("Player " + team + " tried to control tank " + id + ", which does not exist.");
 					}
-					if (shoot) {
-						this.m_tanks[team][id].Shoot();
+					else {
+						tank.Turn(dir);
+						if (move) {
+							tank.Move();
+						}
+						if (shoot) {
+							tank.Shoot();
+						}
 					}
 				}
 			}
@@ -271,17 +311,22 @@ module.exports = function Game (key1, key2, replayFilename) {
 					var powerup = Network.DecodeUInt8 (data, readOffset); 	readOffset++;
 					var x = Network.DecodeFloat32 (data, readOffset); 		readOffset += 4;
 					var y = Network.DecodeFloat32 (data, readOffset); 		readOffset += 4;
-					
-					this.UsePowerUp (team, powerup, x, y);
+
+					// NaN or Infinity would silently poison every distance check.
+					if (!isFinite(x) || !isFinite(y)) {
+						console.log ("Player " + team + " called a strike at a non-finite position.");
+					}
+					else {
+						this.UsePowerUp (team, powerup, x, y);
+					}
 				}
 				
 			}
 			else {
-				// TODO: What should we do when an invalid command is issued?
-				console.log ("Invalid command id: " + command)
+				// Unreachable: unknown ids are rejected by the length check above.
 				return;
 			}
-			
+
 			// Break when the end of the packet reach
 			if (readOffset >= data.length) {
 				break;
@@ -432,8 +477,14 @@ module.exports = function Game (key1, key2, replayFilename) {
 			console.log ("Player " + player + " tried to pick more tank than he is allowed.");
 			return false;
 		}
+		// Check the tank type. An unknown type gives the tank an undefined HP,
+		// which reads as "already dead" and loses the match instantly.
+		if (type != Enum.TANK_LIGHT && type != Enum.TANK_MEDIUM && type != Enum.TANK_HEAVY) {
+			console.log ("Player " + player + " tried to pick an unknown tank type: " + type);
+			return false;
+		}
 		// Check if tank is out of map
-		if (x < 0 || x > 22 || y < 0 || y > 22) {
+		if (x < 0 || x >= Setting.MAP_W || y < 0 || y >= Setting.MAP_H) {
 			console.log ("Player " + player + " tried to place a tank out side of the map.");
 			return false;
 		}
@@ -559,7 +610,7 @@ module.exports = function Game (key1, key2, replayFilename) {
 			for (var i = 0; i < replayData.length; i++)
 				replayString += replayData[i];
 				
-			var buffer = new Buffer(replayString);
+			var buffer = Buffer.from(replayString);
 			var path = replayFilename;
 			
 			fs.open(path, 'w', function(err, fd) {
