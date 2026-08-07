@@ -1,6 +1,24 @@
 <script setup>
+import {ref, onMounted} from "vue";
 import {RouterLink, RouterView} from "vue-router";
-import {currentUser, authReady, signIn, signOut} from "./firebase";
+import {currentUser, authReady, signOut, restoreDeveloperSession} from "./firebase";
+import {api} from "./api";
+import SignIn from "./components/SignIn.vue";
+
+// "dev" when the backend runs without a Firebase project. Assume the real
+// thing until told otherwise, so a slow health check never flashes a
+// developer shortcut on a production site.
+const authMode = ref("firebase");
+
+onMounted(async () => {
+	try {
+		const health = await api.health();
+		if (health.auth) authMode.value = health.auth;
+		if (health.auth === "dev") restoreDeveloperSession();
+	} catch (err) {
+		// Backend down. The sign-in button will fail with a clearer message.
+	}
+});
 </script>
 
 <template>
@@ -11,13 +29,13 @@ import {currentUser, authReady, signIn, signOut} from "./firebase";
 		<RouterLink to="/stats" class="tab">Stats</RouterLink>
 		<span class="spacer"></span>
 
-		<template v-if="authReady">
+		<template v-if="authReady || authMode === 'dev'">
 			<div v-if="currentUser" class="who">
 				<img v-if="currentUser.photoURL" :src="currentUser.photoURL" alt="" />
 				<span>{{ currentUser.displayName }}</span>
 				<button class="ghost" @click="signOut">Sign out</button>
 			</div>
-			<button v-else @click="signIn">Sign in with Google</button>
+			<SignIn v-else :auth-mode="authMode" />
 		</template>
 	</nav>
 

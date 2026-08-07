@@ -28,7 +28,16 @@ function createRouter({store, queue, relay}) {
 
 	// ------------------------------------------------------------------ who
 	router.get("/health", (req, res) => {
-		res.json({ok: true, store: store.kind, queue: queue.status});
+		res.json({
+			ok: true,
+			store: store.kind,
+			queue: queue.status,
+			// "dev" means no Firebase project is configured, so this backend
+			// accepts unauthenticated writes and attributes them all to one
+			// local developer. The frontend mirrors that instead of asking for
+			// a sign-in that cannot work.
+			auth: config.firebase.configured ? "firebase" : "dev"
+		});
 	});
 
 	router.get("/me", wrap(async (req, res) => {

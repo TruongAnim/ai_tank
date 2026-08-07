@@ -2,7 +2,7 @@
 import {ref, onMounted, onUnmounted} from "vue";
 import {collection, query, orderBy, limit, onSnapshot} from "firebase/firestore";
 import {db} from "../firebase";
-import {api} from "../api";
+import {api, backendMode} from "../api";
 import MatchRow from "../components/MatchRow.vue";
 
 const matches = ref([]);
@@ -48,10 +48,24 @@ function startPolling() {
 	poll = setInterval(refresh, 4000);
 }
 
-onMounted(() => {
-	refresh();          // for the queue counters, which are not in Firestore
-	listen();
-	poll = setInterval(() => api.listMatches({limit: 1}).then((d) => (queue.value = d.queue)).catch(() => {}), 5000);
+onMounted(async () => {
+	await refresh();    // also fills the queue counters, which are not in Firestore
+
+	// Only let Firestore drive the list when it is actually the source of
+	// truth. A dev backend keeps everything in memory, so its Firestore is
+	// empty and a listener would report zero matches over the top of the real
+	// ones we just fetched.
+	try {
+		await api.health();
+	} catch (err) { /* refresh already reported it */ }
+
+	if (backendMode.value === "dev") {
+		startPolling();
+	} else {
+		listen();
+		poll = setInterval(() => api.listMatches({limit: 1})
+			.then((d) => (queue.value = d.queue)).catch(() => {}), 5000);
+	}
 });
 
 onUnmounted(() => {

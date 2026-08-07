@@ -6,7 +6,17 @@
 // Admin SDK.
 // ====================================================================================
 
+import {ref} from "vue";
 import {idToken} from "./firebase";
+
+/**
+ * "firebase" or "dev", from /api/health.
+ *
+ * It decides whether Firestore is the source of truth. On a dev backend the
+ * data lives in memory and Firestore is empty, so a listener there would
+ * happily report zero matches and overwrite what the API just returned.
+ */
+export const backendMode = ref(null);
 
 async function call(method, url, body) {
 	const headers = {};
@@ -35,7 +45,11 @@ async function call(method, url, body) {
 }
 
 export const api = {
-	health: () => call("GET", "/health"),
+	health: async () => {
+		const health = await call("GET", "/health");
+		if (health.auth) backendMode.value = health.auth;
+		return health;
+	},
 	me: () => call("GET", "/me"),
 
 	listBots: (uid) => call("GET", "/bots" + (uid ? "?uid=" + encodeURIComponent(uid) : "")),
