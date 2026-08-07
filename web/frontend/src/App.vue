@@ -41,6 +41,19 @@ onMounted(async () => {
 		</template>
 	</nav>
 
+	<!--
+		Say why the usual sign-in is missing. In local mode the backend ignores
+		tokens and credits everything to one developer, so signing in with
+		Google would show your real name in the header while your bots and
+		matches belonged to someone else - worse than not offering it.
+	-->
+	<div v-if="authMode === 'dev'" class="local-banner">
+		<strong>Local mode.</strong>
+		Data is kept in memory and Google sign-in is off.
+		Restart with <span class="mono">scripts/web.sh</span> (no
+		<span class="mono">--local</span>) to use your Firebase project.
+	</div>
+
 	<div class="wrap">
 		<RouterView />
 	</div>
@@ -53,4 +66,13 @@ onMounted(async () => {
 }
 .me:hover { color: var(--accent); text-decoration: none; }
 .me img { width: 26px; height: 26px; border-radius: 50%; }
+
+.local-banner {
+	background: rgba(245, 165, 36, .1);
+	border-bottom: 1px solid rgba(245, 165, 36, .3);
+	color: var(--muted);
+	padding: 9px 20px;
+	font-size: 13px;
+}
+.local-banner strong { color: var(--accent); font-weight: 600; }
 </style>
