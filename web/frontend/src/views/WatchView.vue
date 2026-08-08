@@ -2,13 +2,12 @@
 import {ref, computed, onMounted, onUnmounted} from "vue";
 import {doc, onSnapshot} from "firebase/firestore";
 import {db} from "../firebase";
-import {api, backendMode} from "../api";
+import {api, backendMode, relayPort} from "../api";
 
 const props = defineProps({id: {type: String, required: true}});
 
 const match = ref(null);
 const error = ref("");
-const relayPort = ref(8081);
 
 let stop = null;
 let poll = null;
@@ -39,7 +38,10 @@ const observerUrl = computed(() => {
 	if (!match.value || forfeit.value) return "";
 
 	if (match.value.status === "running") {
-		return "/Observer/watch.html?match=" + props.id + "&relay=" + relayPort.value;
+		// No port means the relay shares this origin, which is what nginx
+		// arranges in production so it is covered by the same certificate.
+		const relay = relayPort.value === null ? "" : "&relay=" + relayPort.value;
+		return "/Observer/watch.html?match=" + props.id + relay;
 	}
 	if (match.value.status === "finished" && match.value.replayPath) {
 		return "/Observer/watch.html?replay=" +

@@ -1,0 +1,43 @@
+# ====================================================================================
+# systemd unit for the AI Tank arena backend.
+#
+#   sudo cp deploy/ai-tank.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now ai-tank
+#   sudo journalctl -u ai-tank -f
+#
+# Adjust User and the paths if you did not follow docs/DEPLOYMENT.md exactly.
+# ====================================================================================
+
+[Unit]
+Description=AI Tank arena
+After=network.target
+
+[Service]
+Type=simple
+User=botrunner
+WorkingDirectory=/opt/ai-tank/web/backend
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+
+# The backend kills every running match on SIGTERM. Give it a moment to do so,
+# otherwise a restart leaves a game server and two bots per live match behind,
+# holding their ports.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+# Bots are other people's programs. None of this replaces a real sandbox, but
+# it costs nothing and blocks the obvious accidents.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/ai-tank/data
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ai-tank
+
+[Install]
+WantedBy=multi-user.target

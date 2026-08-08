@@ -53,6 +53,19 @@ const config = {
 	httpPort: parseInt(process.env.PORT || "8080", 10),
 	relayPort: parseInt(process.env.RELAY_PORT || "8081", 10),
 
+	// Which port a browser should use to reach the relay.
+	//
+	// In development that is the relay's own port. In production nginx proxies
+	// the relay onto the site's own origin so it is covered by the same TLS
+	// certificate, and RELAY_PUBLIC_PORT is set empty to say "same origin" -
+	// connecting to wss://example.com:8081 would fail, because nothing is
+	// terminating TLS on that port.
+	get relayPublicPort() {
+		if (process.env.RELAY_PUBLIC_PORT === undefined) return this.relayPort;
+		const value = process.env.RELAY_PUBLIC_PORT.trim();
+		return value === "" ? null : parseInt(value, 10);
+	},
+
 	// Where uploaded bots and replays live on this machine.
 	botDir: path.resolve(BACKEND_ROOT, process.env.BOT_DIR || "../../data/bots"),
 	replayDir: path.resolve(BACKEND_ROOT, process.env.REPLAY_DIR || "../../data/replays"),

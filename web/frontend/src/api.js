@@ -18,6 +18,13 @@ import {idToken} from "./firebase";
  */
 export const backendMode = ref(null);
 
+/**
+ * Port the browser should use for the relay, or null for this same origin.
+ * Behind TLS the relay is proxied onto the site's origin, so a hard-coded
+ * port would try wss://example.com:8081 and fail.
+ */
+export const relayPort = ref(null);
+
 async function call(method, url, body) {
 	const headers = {};
 	if (body) headers["Content-Type"] = "application/json";
@@ -48,6 +55,7 @@ export const api = {
 	health: async () => {
 		const health = await call("GET", "/health");
 		if (health.auth) backendMode.value = health.auth;
+		relayPort.value = health.relayPort === undefined ? null : health.relayPort;
 		return health;
 	},
 	me: () => call("GET", "/me"),

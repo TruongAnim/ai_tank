@@ -37,7 +37,10 @@ function createRouter({store, queue, relay}) {
 			// accepts unauthenticated writes and attributes them all to one
 			// local developer. The frontend mirrors that instead of asking for
 			// a sign-in that cannot work.
-			auth: config.firebase.configured ? "firebase" : "dev"
+			auth: config.firebase.configured ? "firebase" : "dev",
+			// null means "the relay is on this same origin", which is how it
+			// is served in production. See docs/DEPLOYMENT.md.
+			relayPort: config.relayPublicPort
 		});
 	});
 
