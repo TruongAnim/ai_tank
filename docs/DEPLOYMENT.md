@@ -3,6 +3,11 @@
 One VPS, one process, five concurrent matches. Everything below assumes Ubuntu
 22.04 or newer; adapt the package manager for anything else.
 
+> Looking for the short path? [DOCKER.md](DOCKER.md) does all of this in one
+> container on a machine you already own, and puts it online through a
+> Cloudflare Tunnel instead of nginx and certbot. This page is the manual
+> version, and the reference for what the container is actually doing.
+
 ---
 
 ## What you need first

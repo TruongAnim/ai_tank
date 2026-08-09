@@ -1,0 +1,38 @@
+# ====================================================================================
+# Cloudflare Tunnel on top of docker-compose.yml.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d
+#
+# The tunnel dials out to Cloudflare, so the machine needs no public IP, no
+# open inbound port and no certificate of its own. Set TUNNEL_TOKEN in .env
+# first, and read the routing section of docs/DOCKER.md - the relay needs its
+# own ingress rule or live match watching fails while everything else works.
+# ====================================================================================
+
+services:
+  arena:
+    # Nothing has to be reachable from the host any more: cloudflared talks to
+    # this container over the compose network. Drop this line if you still want
+    # http://localhost:8080 for debugging while the tunnel is up.
+    #
+    # !reset needs Compose v2.24 or newer, which any current Docker Desktop has.
+    ports: !reset []
+
+    environment:
+      # The tunnel serves the relay under /watch/ on the site's own origin, so
+      # the page must not ask for a port. See the note in docker-compose.yml.
+      RELAY_PUBLIC_PORT: ""
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+
+    # A dashboard-managed tunnel: the token identifies it, and the routing
+    # lives in the Cloudflare dashboard. For routing kept in this repo instead,
+    # see docker/cloudflared/config.example.yml.
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+
+    # No point advertising the site before it can answer.
+    depends_on:
+      arena:
+        condition: service_healthy

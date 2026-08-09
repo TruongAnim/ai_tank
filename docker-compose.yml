@@ -1,0 +1,65 @@
+# ====================================================================================
+# The arena, in Docker.
+#
+#   docker compose up -d --build     build and start
+#   docker compose logs -f           watch matches run
+#   docker compose down              stop
+#
+# Out of the box this runs in dev mode: an in-memory store, no Firebase, and a
+# "Local Developer" sign-in. Set FIREBASE_SERVICE_ACCOUNT in .env to run
+# against the real project. See docs/DOCKER.md.
+# ====================================================================================
+
+name: ai-tank
+
+services:
+  arena:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ai-tank-arena
+    restart: unless-stopped
+
+    # Bots are other people's programs, and they are spawned detached so they
+    # survive a hiccup in the backend. A fork that outlives its bot is
+    # reparented to pid 1 - and if pid 1 is node, nothing ever reaps it and the
+    # container collects zombies. tini reaps them, and forwards SIGTERM so
+    # shutdown still gets to stop the running matches.
+    init: true
+
+    # The backend kills every live match on SIGTERM. Docker's default is 10
+    # seconds; give it the same room the systemd unit does.
+    stop_grace_period: 30s
+
+    ports:
+      - "8080:8080"   # the site and the API
+      - "8081:8081"   # the live relay - see RELAY_PUBLIC_PORT
+
+    environment:
+      PORT: 8080
+      RELAY_PORT: 8081
+
+      # Which port the BROWSER should use to reach the relay.
+      #
+      # 8081 is right here, because the browser reaches the container directly.
+      # Behind Cloudflare Tunnel it has to be empty instead - the tunnel serves
+      # the relay on the site's own origin, and a page asking for
+      # wss://your-domain:8081 would find nothing terminating TLS there.
+      # docker-compose.tunnel.yml makes that switch.
+      RELAY_PUBLIC_PORT: "${RELAY_PUBLIC_PORT-8081}"
+
+      MAX_CONCURRENT_MATCHES: "${MAX_CONCURRENT_MATCHES:-5}"
+      GAME_PORT_START: 3100
+
+      # Empty means dev mode. A path is resolved against /app/web/backend, so
+      # secrets/serviceAccount.json lines up with the mount below.
+      FIREBASE_SERVICE_ACCOUNT: "${FIREBASE_SERVICE_ACCOUNT-}"
+
+    volumes:
+      # Uploaded bots and replays. A bind mount rather than a named volume so
+      # you can open a replay on the host without going through Docker.
+      - ./data:/app/data
+
+      # The service account, if there is one. Read-only, mounted rather than
+      # built in - a key baked into an image survives every later layer.
+      - ./web/backend/secrets:/app/web/backend/secrets:ro

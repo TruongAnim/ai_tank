@@ -172,7 +172,9 @@ exits on its own when the match ends.
 - [docs/GAME_RULES.md](docs/GAME_RULES.md) — map, tanks, power-ups, win conditions
 - [docs/PROTOCOL.md](docs/PROTOCOL.md) — the binary protocol, if you want to write
   a bot in a language that has no template yet
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — running this as a service: the
+- [docs/DOCKER.md](docs/DOCKER.md) — one container on a machine you own, plus a
+  Cloudflare Tunnel to put it online. The short path.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — the same thing by hand on a VPS: the
   `botrunner` user, measured resource use, timeouts, serving replays
 - [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) — connecting the arena to a
   Firebase project for accounts and stored matches

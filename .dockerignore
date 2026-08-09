@@ -1,0 +1,54 @@
+# ====================================================================================
+# What never reaches the Docker build.
+#
+# Two jobs. The obvious one is size: the whole context is handed to the daemon
+# before the first instruction runs. The important one is the last section -
+# a file excluded here cannot be COPYed in by mistake, which is the only real
+# guarantee that a private key never ends up in an image layer.
+# ====================================================================================
+
+.git
+.gitignore
+.gitattributes
+.claude
+**/.DS_Store
+
+# Installed inside the image, for the right platform. A macOS node_modules
+# copied into a Linux container is the classic way to end up with a native
+# module that will not load.
+**/node_modules
+
+# Built inside the image, by the frontend stage.
+web/frontend/dist
+
+# Runtime state. Mounted at /app/data instead, so it survives a rebuild.
+# No leading ** on purpose: this must not also match web/backend/src/data,
+# which is source code.
+data
+
+# Bots dropped in by hand for local testing.
+Arena/Bots
+
+# Visual Studio noise from the C++ template. The download endpoint skips these
+# too, but there is no reason to ship them.
+**/.vs
+**/[Dd]ebug
+**/[Rr]elease
+**/*.suo
+**/*.user
+**/*.obj
+**/*.pdb
+**/*.ilk
+**/__pycache__
+**/*.pyc
+
+# ------------------------------------------------------------------- secrets
+# The service account is a private key with admin rights on the Firebase
+# project. It is mounted read-only at runtime. Deleting a file in a later
+# layer does not remove it from the image, so it must never be copied at all.
+.env
+*.env
+!*.env.example
+web/backend/secrets
+**/serviceAccount*.json
+**/firebase-adminsdk*.json

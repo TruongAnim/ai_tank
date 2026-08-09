@@ -1,0 +1,40 @@
+# ====================================================================================
+# Routing for a LOCALLY MANAGED Cloudflare tunnel.
+#
+# Only needed if you would rather keep the routing in this repo than in the
+# Cloudflare dashboard. The token-based setup in docker-compose.tunnel.yml does
+# not read this file - see docs/DOCKER.md for which one to pick.
+#
+# To use it:
+#   cloudflared tunnel login
+#   cloudflared tunnel create ai-tank          # prints a UUID and writes a JSON
+#   cloudflared tunnel route dns ai-tank arena.example.com
+#   cp docker/cloudflared/config.example.yml docker/cloudflared/config.yml
+#   # then fill in the UUID and hostname below, and copy the JSON next to it
+#
+# and in docker-compose.tunnel.yml replace the cloudflared command with
+#   command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+# plus
+#   volumes: [./docker/cloudflared:/etc/cloudflared:ro]
+# ====================================================================================
+
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+
+# Rules are matched in order, first hit wins.
+ingress:
+  # Live match packets. This has to come before the catch-all, or the catch-all
+  # swallows it and the WebSocket never reaches the relay - replays would still
+  # work, which makes it a confusing thing to diagnose.
+  #
+  # http:// is correct even for a WebSocket: cloudflared handles the upgrade.
+  - hostname: arena.example.com
+    path: ^/watch/
+    service: http://arena:8081
+
+  # Everything else: the site, the API, replay files, the Observer.
+  - hostname: arena.example.com
+    service: http://arena:8080
+
+  # Required last rule.
+  - service: http_status:404
