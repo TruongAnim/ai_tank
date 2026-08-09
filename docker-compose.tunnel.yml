@@ -11,12 +11,20 @@
 
 services:
   arena:
-    # Nothing has to be reachable from the host any more: cloudflared talks to
-    # this container over the compose network. Drop this line if you still want
-    # http://localhost:8080 for debugging while the tunnel is up.
+    # cloudflared reaches this container over the compose network, so nothing
+    # has to be published for the site to work. Keep loopback anyway - being
+    # able to curl the thing directly is how you tell a broken app apart from a
+    # broken tunnel, and that is the question you will actually have.
     #
-    # !reset needs Compose v2.24 or newer, which any current Docker Desktop has.
-    ports: !reset []
+    # 127.0.0.1 rather than the default 0.0.0.0: on a machine at home the
+    # difference is whether everyone on the wifi can reach the arena directly,
+    # bypassing Cloudflare.
+    #
+    # !override replaces the base file's list instead of merging with it, and
+    # needs Compose v2.24 or newer - any current Docker Desktop has it.
+    ports: !override
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
 
     environment:
       # The tunnel serves the relay under /watch/ on the site's own origin, so
