@@ -69,6 +69,13 @@ function SoundEngine() {
 	
 	// Play a sound
 	this.PlaySound = function (id)	{
+		// Set by watch.html?mute=1, for a replay embedded in a page the
+		// visitor did not ask to make noise. typeof, because the other entry
+		// pages never declare it.
+		if (typeof g_muted !== "undefined" && g_muted) {
+			return;
+		}
+
 		if (soundCooldown[id] <= 0) {
 			var soundTurn = soundPlayingIndex[id];
 			

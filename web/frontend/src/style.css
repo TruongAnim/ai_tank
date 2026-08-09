@@ -32,13 +32,25 @@ a:hover { text-decoration: underline; }
 	background: var(--panel);
 	position: sticky; top: 0; z-index: 10;
 }
-.nav .brand { font-weight: 700; letter-spacing: .3px; color: var(--text); }
+.nav .brand { font-weight: 700; letter-spacing: .3px; color: var(--text); white-space: nowrap; }
 .nav .brand span { color: var(--accent); }
-.nav a.tab { color: var(--muted); }
+.nav a.tab { color: var(--muted); white-space: nowrap; }
 .nav a.tab.router-link-active { color: var(--text); }
 .nav .spacer { flex: 1; }
 .nav .who { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 14px; }
 .nav .who img { width: 26px; height: 26px; border-radius: 50%; }
+/* Google display names can be long, and a real one already pushed the sign-out
+   button towards the edge. Truncate rather than let the bar grow. */
+.nav .who .me span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 720px) {
+	/* Five items plus a sign-in button do not fit on a phone. The spacer is
+	   what forces them onto one row, so drop it and let them wrap instead of
+	   pushing the button off the right edge. */
+	.nav { flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; }
+	.nav .spacer { display: none; }
+	.nav .who .me span { max-width: 100px; }
+}
 
 /* ------------------------------------------------------------- pieces */
 h1 { font-size: 22px; margin: 26px 0 4px; }

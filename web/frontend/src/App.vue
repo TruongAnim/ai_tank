@@ -47,7 +47,7 @@ watch(currentUser, async (user) => {
 <template>
 	<nav class="nav">
 		<RouterLink to="/" class="brand">AI <span>TANK</span></RouterLink>
-		<RouterLink to="/" class="tab">Matches</RouterLink>
+		<RouterLink to="/matches" class="tab">Matches</RouterLink>
 		<RouterLink to="/bots" class="tab">Bots</RouterLink>
 		<RouterLink to="/stats" class="tab">Stats</RouterLink>
 		<RouterLink to="/guide" class="tab">Guide</RouterLink>

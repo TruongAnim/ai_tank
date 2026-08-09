@@ -33,6 +33,7 @@
 		    watch.html?match=<id>            live, relay on this same origin
 		    watch.html?match=<id>&relay=8081 live, relay on another port (dev)
 		    watch.html?replay=<url>          a finished match
+		    watch.html?replay=<url>&mute=1   ...and silently, for the home page
 
 		The Observer itself does not care which of the two it gets: it builds
 		its timeline from the packets either way, so live matches can be
@@ -47,6 +48,10 @@
 
 			// Replay mode wins if a file was given.
 			g_replayFileName = replay || "";
+
+			// A replay that plays by itself on a page someone just opened must
+			// not also make noise. SoundEngine reads this.
+			g_muted = params.get("mute") === "1";
 
 			g_serverHost = params.get("relayHost") || location.hostname || "127.0.0.1";
 			g_serverPort = params.get("relay") || location.port || (location.protocol === "https:" ? "443" : "80");
