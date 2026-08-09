@@ -72,8 +72,17 @@ const config = {
 
 	// Match slots. Measured: five concurrent matches cost about 7% of one core
 	// and 600 MB, so this is a policy choice, not a hardware limit.
+	//
+	// This is the HARD capacity: it sizes the port pool and the number of
+	// matches the queue will run at once. The limit players actually bump into
+	// is the one in the settings document, which can be changed without a
+	// restart - see data/settings.js. Keep that one at or below this.
 	maxConcurrentMatches: parseInt(process.env.MAX_CONCURRENT_MATCHES || "5", 10),
 	gamePortStart: parseInt(process.env.GAME_PORT_START || "3100", 10),
+
+	// Fallback for the settings document, used before it exists and whenever
+	// Firestore is not configured at all.
+	maxBotsPerUser: parseInt(process.env.MAX_BOTS_PER_USER || "5", 10),
 
 	firebase: {
 		projectId: process.env.FIREBASE_PROJECT_ID || null,

@@ -17,6 +17,7 @@ const path = require("path");
 
 const {config} = require("../config");
 const {identify, requireUser, AuthError} = require("../firebase/auth");
+const {getSettings} = require("../data/settings");
 const {createDownloadRouter} = require("./downloads");
 
 // A bot is one file. Anything this size is not a tank bot.
@@ -28,11 +29,14 @@ function createRouter({store, queue, relay}) {
 	router.use(express.json({limit: "1mb"}));
 
 	// ------------------------------------------------------------------ who
-	router.get("/health", (req, res) => {
+	router.get("/health", wrap(async (req, res) => {
 		res.json({
 			ok: true,
 			store: store.kind,
 			queue: queue.status,
+			// So the page can say "4 of 5" before anyone presses anything,
+			// rather than only explaining the limit by refusing.
+			limits: await getSettings(store),
 			// "dev" means no Firebase project is configured, so this backend
 			// accepts unauthenticated writes and attributes them all to one
 			// local developer. The frontend mirrors that instead of asking for
@@ -42,7 +46,7 @@ function createRouter({store, queue, relay}) {
 			// is served in production. See docs/DEPLOYMENT.md.
 			relayPort: config.relayPublicPort
 		});
-	});
+	}));
 
 	router.get("/me", wrap(async (req, res) => {
 		const user = await identify(req);
@@ -102,6 +106,16 @@ function createRouter({store, queue, relay}) {
 			throw new ApiError(413, "That file is larger than " + (MAX_BOT_BYTES / 1024) + " KB.");
 		}
 
+		// Checked here rather than in the browser because the browser is not
+		// where the rule lives - anyone can POST straight at this endpoint.
+		const {maxBotsPerUser} = await getSettings(store);
+		const mine = await store.listBots({ownerUid: user.uid});
+		if (mine.length >= maxBotsPerUser) {
+			throw new ApiError(409,
+				"You already have " + plural(mine.length, "bot", "bots") + " and the limit is " +
+				maxBotsPerUser + ". Delete an old one before uploading another.");
+		}
+
 		await store.upsertUser(user);
 		const bot = await store.createBot({
 			ownerUid: user.uid,
@@ -155,6 +169,20 @@ function createRouter({store, queue, relay}) {
 
 		if (!bot1Id || !bot2Id) throw new ApiError(400, "Pick two bots.");
 		if (bot1Id === bot2Id) throw new ApiError(400, "A bot cannot fight itself. Upload a copy first.");
+
+		// Deliberately not atomic. Two people pressing Fight in the same
+		// instant can both pass this and make one match too many, which costs
+		// a few percent of a core - not worth a lock or a transaction. The
+		// queue's own slot count is the real ceiling; this is the polite
+		// refusal that happens before anyone waits.
+		const {maxConcurrentMatches} = await getSettings(store);
+		const inFlight = queue.status.running + queue.status.queued;
+		if (inFlight >= maxConcurrentMatches) {
+			throw new ApiError(429,
+				"The arena is busy - " + plural(inFlight, "match", "matches") +
+				" already going, and " + maxConcurrentMatches + " is the limit." +
+				" Try again in a minute.");
+		}
 
 		const [bot1, bot2] = await Promise.all([store.getBot(bot1Id), store.getBot(bot2Id)]);
 		if (!bot1 || !bot2) throw new ApiError(404, "One of those bots no longer exists.");
@@ -213,6 +241,11 @@ class ApiError extends Error {
 /** Async route handlers need their rejections handed to express. */
 function wrap(handler) {
 	return (req, res, next) => handler(req, res, next).catch(next);
+}
+
+/** "1 match", "3 matches". These strings are read by people at a bad moment. */
+function plural(n, one, many) {
+	return n + " " + (n === 1 ? one : many);
 }
 
 function clampLimit(value) {

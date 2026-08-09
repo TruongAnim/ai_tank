@@ -3,6 +3,7 @@ import {ref, computed, onMounted, watch} from "vue";
 import {RouterLink, useRouter} from "vue-router";
 import {currentUser, authReady} from "../firebase";
 import {api} from "../api";
+import {track, trackError} from "../analytics";
 
 const router = useRouter();
 
@@ -16,6 +17,17 @@ const theirPick = ref("");
 
 const myBots = computed(() =>
 	currentUser.value ? bots.value.filter((b) => b.ownerUid === currentUser.value.uid) : []);
+
+// A bot cannot fight itself. Both selects grey out whatever the other one
+// holds, which stops it happening at all; these watchers are the backstop for
+// the cases a disabled option cannot cover - challengeThis() setting a value
+// directly, or the lists changing underneath a selection.
+watch(myPick, (picked) => {
+	if (picked && picked === theirPick.value) theirPick.value = "";
+});
+watch(theirPick, (picked) => {
+	if (picked && picked === myPick.value) myPick.value = "";
+});
 
 const sorted = computed(() => {
 	const rows = bots.value.slice();
@@ -51,7 +63,13 @@ async function refresh() {
 /** Pre-fill the challenge form with this opponent and scroll up to it. */
 function challengeThis(bot) {
 	theirPick.value = bot.id;
-	if (!myPick.value && myBots.value.length) myPick.value = myBots.value[0].id;
+	// The first of MY bots that is not this one. Taking myBots[0] blindly
+	// picks the opponent itself when you challenge your own bot, which the
+	// watchers then have to undo in front of you.
+	if (!myPick.value) {
+		const mine = myBots.value.find((b) => b.id !== bot.id);
+		if (mine) myPick.value = mine.id;
+	}
 	window.scrollTo({top: 0, behavior: "smooth"});
 }
 
@@ -60,9 +78,14 @@ async function challenge() {
 	busy.value = true;
 	try {
 		const data = await api.challenge(myPick.value, theirPick.value);
+		track("match_create");
 		router.push("/watch/" + data.match.id);
 	} catch (err) {
 		error.value = err.message;
+		// 429 is the arena being full. Worth counting on its own: if people
+		// keep hitting it, five slots is not enough.
+		if (err.status === 429) track("match_blocked", {reason: "arena_full"});
+		else trackError("match_create", err);
 	} finally {
 		busy.value = false;
 	}
@@ -81,9 +104,14 @@ watch(authReady, refresh);
 	<div class="card" v-if="currentUser && myBots.length" style="margin-bottom:22px">
 		<label>Challenge</label>
 		<div class="grid" style="grid-template-columns: 1fr auto 1fr auto; align-items:center">
+			<!-- Each side greys out whatever the other holds. A bot cannot
+			     fight itself, and finding that out from a red message after
+			     pressing Fight is a worse way to learn it. -->
 			<select v-model="myPick">
 				<option value="">your bot…</option>
-				<option v-for="b in myBots" :key="b.id" :value="b.id">{{ b.name }}</option>
+				<option v-for="b in myBots" :key="b.id" :value="b.id" :disabled="b.id === theirPick">
+					{{ b.name }}
+				</option>
 			</select>
 			<span class="muted">vs</span>
 			<select v-model="theirPick">
@@ -92,7 +120,8 @@ watch(authReady, refresh);
 					{{ b.name }} ({{ b.ownerName }})
 				</option>
 			</select>
-			<button :disabled="busy || !myPick || !theirPick" @click="challenge">Fight</button>
+			<button :disabled="busy || !myPick || !theirPick || myPick === theirPick"
+				@click="challenge">Fight</button>
 		</div>
 	</div>
 

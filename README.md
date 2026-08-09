@@ -178,6 +178,8 @@ exits on its own when the match ends.
   `botrunner` user, measured resource use, timeouts, serving replays
 - [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) — connecting the arena to a
   Firebase project for accounts and stored matches
+- [docs/SETTINGS.md](docs/SETTINGS.md) — the two limits you can change from the
+  Firebase console while it is running: bots per person, matches at once
 - `docs/Website guide.doc` — the original contest handout
 
 ## Notes

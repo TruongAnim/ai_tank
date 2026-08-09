@@ -20,10 +20,13 @@ const firebaseConfig = {
 	projectId: "ai-tank-1ba20",
 	storageBucket: "ai-tank-1ba20.firebasestorage.app",
 	messagingSenderId: "269769262298",
-	appId: "1:269769262298:web:a2c6592d743ac036ecd1e3"
+	appId: "1:269769262298:web:a2c6592d743ac036ecd1e3",
+	// Analytics does nothing at all without this one, and fails silently -
+	// getAnalytics succeeds and every event goes nowhere. See analytics.js.
+	measurementId: "G-174RWEQXJT"
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 

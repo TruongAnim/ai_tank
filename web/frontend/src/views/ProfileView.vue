@@ -2,7 +2,8 @@
 import {ref, computed, onMounted, watch} from "vue";
 import {RouterLink} from "vue-router";
 import {currentUser} from "../firebase";
-import {api} from "../api";
+import {api, limits} from "../api";
+import {track, trackError} from "../analytics";
 import MatchRow from "../components/MatchRow.vue";
 
 const props = defineProps({uid: {type: String, required: true}});
@@ -22,6 +23,11 @@ const source = ref("");
 const filename = ref("");
 
 const isMe = computed(() => currentUser.value && currentUser.value.uid === props.uid);
+
+// The backend enforces this; showing it here is so nobody writes a bot, opens
+// the page and only then finds out they have to delete one first.
+const botLimit = computed(() => limits.value.maxBotsPerUser);
+const atBotLimit = computed(() => isMe.value && bots.value.length >= botLimit.value);
 
 const initials = computed(() => {
 	const n = (profile.value && profile.value.displayName) || "?";
@@ -78,12 +84,17 @@ async function upload() {
 	try {
 		const data = await api.uploadBot(name.value, language.value, source.value);
 		notice.value = "Uploaded " + data.bot.name + ".";
+		track("bot_upload", {language: language.value});
 		name.value = "";
 		source.value = "";
 		filename.value = "";
 		await refresh();
 	} catch (err) {
 		error.value = err.message;
+		// 409 is the bot limit, and it is the one refusal worth counting
+		// separately: if it happens often, the limit is too low.
+		if (err.status === 409) track("bot_upload_blocked", {reason: "limit"});
+		else trackError("bot_upload", err);
 	} finally {
 		busy.value = false;
 	}
@@ -93,9 +104,11 @@ async function remove(bot) {
 	if (!confirm("Delete " + bot.name + "? Finished matches keep working.")) return;
 	try {
 		await api.deleteBot(bot.id);
+		track("bot_delete", {language: bot.language});
 		await refresh();
 	} catch (err) {
 		error.value = err.message;
+		trackError("bot_delete", err);
 	}
 }
 
@@ -132,7 +145,18 @@ watch(currentUser, refresh);
 		<!-- --------------------------------------------------------- upload -->
 		<template v-if="isMe">
 			<h1>Upload a bot</h1>
-			<p class="sub">One file, Python or Javascript. Start from a template in <span class="mono">Bots/</span>.</p>
+			<p class="sub">
+				One file, Python or Javascript. Start from a template in <span class="mono">Bots/</span>.
+				You are using {{ bots.length }} of your {{ botLimit }} bot slots.
+			</p>
+
+			<!-- Said before the Upload button is pressed, not after. Writing a
+			     bot and only then being told to go delete one is a bad way to
+			     find out about a limit. -->
+			<div v-if="atBotLimit" class="error" style="margin-bottom:14px">
+				You have all {{ botLimit }} of your bots. Delete one below before uploading another.
+			</div>
+
 			<div class="card" style="margin-bottom:26px">
 				<div class="grid" style="grid-template-columns: 1fr 140px 160px; align-items:end">
 					<div>
@@ -158,7 +182,8 @@ watch(currentUser, refresh);
 				<textarea v-model="source" rows="6" style="margin-top:10px"
 					placeholder="# or paste your bot here"></textarea>
 				<div class="row" style="margin-top:12px">
-					<button :disabled="busy || !name || !source.trim()" @click="upload">Upload</button>
+					<button :disabled="busy || atBotLimit || !name || !source.trim()"
+						@click="upload">Upload</button>
 					<span v-if="notice" class="muted">{{ notice }}</span>
 				</div>
 			</div>

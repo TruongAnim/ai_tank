@@ -19,10 +19,16 @@ class MemoryStore {
 		this.users = new Map();
 		this.bots = new Map();     // botId -> bot
 		this.matches = new Map();  // matchId -> match
+		this.settings = null;      // null means "use the defaults"
 	}
 
 	get kind() {
 		return "memory";
+	}
+
+	/** @see data/settings.js. Null here, so the defaults apply. */
+	async readSettings() {
+		return this.settings;
 	}
 
 	async upsertUser(user) {

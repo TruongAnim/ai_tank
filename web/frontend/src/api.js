@@ -25,6 +25,16 @@ export const backendMode = ref(null);
  */
 export const relayPort = ref(null);
 
+/**
+ * Arena limits, from /api/health. Changed in Firestore without a deploy, so
+ * treat these as the current value rather than a constant - see
+ * docs/SETTINGS.md.
+ *
+ * These defaults only apply for the moment before the first health check
+ * answers. The backend enforces the real ones either way.
+ */
+export const limits = ref({maxBotsPerUser: 5, maxConcurrentMatches: 5});
+
 async function call(method, url, body) {
 	const headers = {};
 	if (body) headers["Content-Type"] = "application/json";
@@ -46,7 +56,11 @@ async function call(method, url, body) {
 	}
 
 	if (!res.ok) {
-		throw new Error((payload && payload.error) || ("Request failed: " + res.status));
+		const error = new Error((payload && payload.error) || ("Request failed: " + res.status));
+		// Callers distinguish "you hit a limit" from "something broke", and the
+		// message is written for a person, not for matching against.
+		error.status = res.status;
+		throw error;
 	}
 	return payload;
 }
@@ -56,6 +70,7 @@ export const api = {
 		const health = await call("GET", "/health");
 		if (health.auth) backendMode.value = health.auth;
 		relayPort.value = health.relayPort === undefined ? null : health.relayPort;
+		if (health.limits) limits.value = health.limits;
 		return health;
 	},
 	me: () => call("GET", "/me"),

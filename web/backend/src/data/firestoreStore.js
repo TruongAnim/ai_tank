@@ -21,6 +21,7 @@ const {countBy} = require("./memoryStore");
 const USERS = "users";
 const BOTS = "bots";
 const MATCHES = "matches";
+const SETTINGS = "settings";
 
 class FirestoreStore {
 	constructor(db) {
@@ -29,6 +30,17 @@ class FirestoreStore {
 
 	get kind() {
 		return "firestore";
+	}
+
+	/**
+	 * settings/arena, or null if nobody has created it.
+	 *
+	 * Missing is the normal state on a fresh project, not an error - the
+	 * defaults cover it. See data/settings.js and docs/SETTINGS.md.
+	 */
+	async readSettings() {
+		const snapshot = await this.db.collection(SETTINGS).doc("arena").get();
+		return snapshot.exists ? snapshot.data() : null;
 	}
 
 	async upsertUser(user) {

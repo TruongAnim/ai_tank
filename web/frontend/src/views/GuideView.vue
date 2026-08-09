@@ -2,6 +2,7 @@
 import {ref, onMounted} from "vue";
 import {RouterLink} from "vue-router";
 import {api} from "../api";
+import {track} from "../analytics";
 
 const downloads = ref([]);
 
@@ -15,6 +16,12 @@ onMounted(async () => {
 
 function get(id) {
 	return downloads.value.find((d) => d.id === id) || {url: "/api/downloads/" + id};
+}
+
+// Which template people actually take is the one thing this page can tell you
+// that the match records cannot.
+function tookDownload(id) {
+	track("download_template", {template: id});
 }
 </script>
 
@@ -189,14 +196,14 @@ function get(id) {
 		<!-- ----------------------------------------------------- downloads -->
 		<h2>Download a template</h2>
 		<div class="grid dl">
-			<a class="card dl-card" :href="get('javascript-bot').url">
+			<a class="card dl-card" :href="get('javascript-bot').url" @click="tookDownload('javascript-bot')">
 				<div class="dl-lang">Javascript</div>
 				<div class="dl-file">Client.js</div>
 				<p class="muted">One file. Needs Node.js. Nothing to install.</p>
 				<span class="btn">Download</span>
 			</a>
 
-			<a class="card dl-card" :href="get('python-bot').url">
+			<a class="card dl-card" :href="get('python-bot').url" @click="tookDownload('python-bot')">
 				<div class="dl-lang">Python</div>
 				<div class="dl-file">Client.py + PyWS</div>
 				<p class="muted">Python 3.6+. No pip packages &mdash; the WebSocket
@@ -204,7 +211,7 @@ function get(id) {
 				<span class="btn">Download</span>
 			</a>
 
-			<a class="card dl-card" :href="get('cpp-template').url">
+			<a class="card dl-card" :href="get('cpp-template').url" @click="tookDownload('cpp-template')">
 				<div class="dl-lang">C++</div>
 				<div class="dl-file">Visual Studio project</div>
 				<p class="muted">Windows only. Build it yourself into an
@@ -222,7 +229,7 @@ function get(id) {
 		<p>
 			There is also the original handout the game shipped with, which goes into more
 			detail on the rules:
-			<a :href="get('game-rules-doc').url">download the rules document</a>.
+			<a :href="get('game-rules-doc').url" @click="tookDownload('game-rules-doc')">download the rules document</a>.
 		</p>
 
 		<!-- ------------------------------------------------------- testing -->

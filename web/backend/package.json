@@ -8,7 +8,7 @@
     "check": "node src/check-config.js",
     "arena": "node src/dev-arena.js",
     "judge": "node src/judge/cli.js",
-    "test": "node test/store.test.js && node test/judge.test.js && node test/api.test.js",
+    "test": "node test/store.test.js && node test/limits.test.js && node test/judge.test.js && node test/api.test.js",
     "start": "node src/index.js"
   },
   "engines": {

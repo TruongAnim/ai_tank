@@ -3,6 +3,7 @@ import {ref, computed, onMounted, onUnmounted} from "vue";
 import {doc, onSnapshot} from "firebase/firestore";
 import {db} from "../firebase";
 import {api, backendMode, relayPort} from "../api";
+import {track, trackError} from "../analytics";
 
 const props = defineProps({id: {type: String, required: true}});
 
@@ -64,8 +65,12 @@ onMounted(async () => {
 	try {
 		const data = await api.getMatch(props.id);
 		match.value = data.match;
+		// Watching live and watching a replay are the same page and the same
+		// code path, so the split is only visible if it is recorded here.
+		track("watch_match", {mode: data.live ? "live" : "replay", status: data.match.status});
 	} catch (err) {
 		error.value = err.message;
+		trackError("watch_match", err);
 		return;
 	}
 

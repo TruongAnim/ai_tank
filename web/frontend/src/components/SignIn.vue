@@ -1,6 +1,7 @@
 <script setup>
 import {ref} from "vue";
 import {signInWithGoogle, signInAsDeveloper, describeAuthError} from "../firebase";
+import {track, trackError} from "../analytics";
 
 const props = defineProps({
 	// "dev" when the backend has no Firebase project, so no real sign-in works.
@@ -15,8 +16,13 @@ async function google() {
 	busy.value = true;
 	try {
 		await signInWithGoogle();
+		track("login", {method: "google"});
 	} catch (err) {
 		error.value = describeAuthError(err);
+		// Closing the popup is a decision, not a failure, and describeAuthError
+		// returns "" for it. Reporting those would drown the real ones - a
+		// misconfigured domain, a blocked popup.
+		if (error.value) trackError("sign_in", err);
 	} finally {
 		busy.value = false;
 	}

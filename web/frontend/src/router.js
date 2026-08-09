@@ -1,5 +1,6 @@
 import {createRouter, createWebHistory} from "vue-router";
 
+import {trackPageView} from "./analytics";
 import MatchesView from "./views/MatchesView.vue";
 import BotsView from "./views/BotsView.vue";
 import WatchView from "./views/WatchView.vue";
@@ -22,4 +23,11 @@ export const router = createRouter({
 	scrollBehavior() {
 		return {top: 0};
 	}
+});
+
+// Firebase reports one page_view when the page loads and never again. Every
+// navigation after that is a route change, not a load, so without this the
+// whole site looks like one visit to whichever page someone opened first.
+router.afterEach((to) => {
+	trackPageView(to.fullPath, to.name);
 });
