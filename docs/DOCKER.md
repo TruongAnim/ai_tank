@@ -20,6 +20,20 @@ outside with a Cloudflare Tunnel.
 A Firebase project and a domain are only needed once you want real accounts and
 people outside the house. Everything below works without either.
 
+### How much machine
+
+Measured on the running container, five concurrent matches — fifteen processes,
+five game servers and ten bots:
+
+| | |
+|---|---|
+| CPU | ~17% of one core |
+| Memory | ~235 MB |
+| Image | 580 MB on disk |
+
+A match is mostly idle: ten ticks a second, very little per tick. Any machine
+that can run Docker Desktop can run five matches without noticing.
+
 ### Install Docker Desktop
 
 ```bash
@@ -219,10 +233,20 @@ for it.
 
 ### A match ends instantly with a forfeit
 
-The bot could not start. Run it inside the container to see why:
+The bot could not start. A forfeit is a legitimate result, so nothing looks
+broken — the giveaway is the duration, a second or two instead of tens of them.
+
+See what is actually running:
 
 ```bash
-docker compose exec arena python3 /app/data/bots/<id>.py --help
+docker compose exec arena ps -eo pid,args
+```
+
+During a match that is one `Server/Server.js` and two bots per slot. Then run
+the bot by hand to see its error:
+
+```bash
+docker compose exec arena python3 /app/data/bots/<id>.py
 ```
 
 A Python bot that cannot import `PyWS` means `AI_TANK_SDK` did not reach it —
