@@ -74,14 +74,19 @@ watch(currentUser, async (user) => {
 	<div v-if="backendDown" class="down-banner">
 		<strong>The arena backend is not responding.</strong>
 		Downloads, uploads and matches will not work until it is back.
-		Start it with <span class="mono">scripts/web.sh</span>.
+		Start it with <span class="mono">scripts/web.sh</span>, or
+		<span class="mono">docker compose up -d</span>.
 	</div>
 
+	<!--
+		Name the cause rather than a command to fix it: the arena runs either
+		from scripts/web.sh or from a container, and telling a container user
+		to restart a shell script sends them the wrong way.
+	-->
 	<div v-else-if="authMode === 'dev'" class="local-banner">
 		<strong>Local mode.</strong>
-		Data is kept in memory and Google sign-in is off.
-		Restart with <span class="mono">scripts/web.sh</span> (no
-		<span class="mono">--local</span>) to use your Firebase project.
+		Data is kept in memory and Google sign-in is off, because the backend
+		has no Firebase service account configured.
 	</div>
 
 	<div class="wrap">

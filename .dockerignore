@@ -46,9 +46,13 @@ Arena/Bots
 # The service account is a private key with admin rights on the Firebase
 # project. It is mounted read-only at runtime. Deleting a file in a later
 # layer does not remove it from the image, so it must never be copied at all.
-.env
-*.env
-!*.env.example
+#
+# Every pattern here needs its **/ prefix. Unlike .gitignore, a bare name in
+# .dockerignore is anchored to the context root: plain ".env" matched nothing
+# but a file at the top level, and web/backend/.env shipped inside the image.
+**/.env
+**/*.env
+!**/*.env.example
 web/backend/secrets
 **/serviceAccount*.json
 **/firebase-adminsdk*.json

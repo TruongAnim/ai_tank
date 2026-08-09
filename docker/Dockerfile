@@ -40,8 +40,12 @@ FROM node:24-bookworm-slim AS runtime
 
 # python3 runs the Python bots. The standard library is enough - PyWS imports
 # nothing outside it - so there is no pip step. curl is for the health check.
+#
+# procps is only there for ps. The slim image has none, and without it the
+# first thing you want during a stuck match - what is actually running in here -
+# is unanswerable. It costs about a megabyte.
 RUN apt-get update \
-	&& apt-get install -y --no-install-recommends python3 curl \
+	&& apt-get install -y --no-install-recommends python3 curl procps \
 	&& rm -rf /var/lib/apt/lists/*
 
 # Everything runs unprivileged, the same way docs/DEPLOYMENT.md sets up a
