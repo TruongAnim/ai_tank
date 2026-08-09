@@ -26,7 +26,12 @@ bots, fifteen processes):
 
 A match is almost entirely idle: the server ticks ten times a second and does
 very little each tick. **Five concurrent matches is not a demanding workload.**
-The real ceiling is spectator bandwidth, at roughly 30–50 KB/s per viewer.
+
+Spectators cost about **4 KB/s each**, measured by dividing real replay files by
+their duration — a 122 second match produces 460 KB. A viewer who joins a match
+already in progress first receives everything so far in one burst, so budget the
+whole replay size for that moment, but the steady rate afterwards is small.
+Fifty people watching at once is under 200 KB/s.
 
 ---
 
